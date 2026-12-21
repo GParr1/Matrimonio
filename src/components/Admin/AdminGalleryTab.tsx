@@ -1,7 +1,6 @@
 import { deleteDoc, doc, updateDoc } from 'firebase/firestore';
-import { deleteObject, ref } from 'firebase/storage';
 import { Check, Clock, EyeOff, Trash2 } from 'lucide-react';
-import { db, handleFirestoreError, OperationType, storage } from '../../lib/firebase';
+import { db, handleFirestoreError, OperationType } from '../../lib/firebase';
 import type { GalleryPhoto } from '../../types/wedding';
 import { EditorialImage } from '../EditorialImage';
 
@@ -15,7 +14,6 @@ export function AdminGalleryTab({ photos, onRefresh }: AdminGalleryTabProps) {
     try {
       await updateDoc(doc(db, 'gallery', photo.id), {
         url: photo.url,
-        storagePath: photo.storagePath || '',
         didascalia: photo.didascalia || '',
         autore: photo.autore,
         categoria: photo.categoria,
@@ -31,13 +29,6 @@ export function AdminGalleryTab({ photos, onRefresh }: AdminGalleryTabProps) {
   const handleDelete = async (photo: GalleryPhoto) => {
     try {
       await deleteDoc(doc(db, 'gallery', photo.id));
-      if (photo.storagePath) {
-        try {
-          await deleteObject(ref(storage, photo.storagePath));
-        } catch {
-          // Il file su Storage potrebbe essere già stato rimosso
-        }
-      }
       await onRefresh();
     } catch (err) {
       handleFirestoreError(err, OperationType.DELETE, `gallery/${photo.id}`);
@@ -48,10 +39,10 @@ export function AdminGalleryTab({ photos, onRefresh }: AdminGalleryTabProps) {
     return (
       <div className="bg-white border border-[#CDB88E] p-12 text-center">
         <p className="font-serif text-2xl text-[#1F1B14]">
-          Nessuna fotografia caricata dagli invitati
+          Raccolta foto attiva tramite album condiviso
         </p>
-        <p className="mt-2 text-sm text-[#4E4536]">
-          Quando gli invitati condivideranno scatti dalla sezione Galleria, appariranno qui per la tua approvazione.
+        <p className="mt-2 text-sm text-[#4E4536] max-w-lg mx-auto leading-relaxed">
+          Per evitare costi di archiviazione su Firebase Storage, gli invitati possono caricare le foto direttamente nell’album gratuito Google Foto o Google Drive configurabile in <code className="font-mono text-xs bg-[#F2E3BA] px-1.5 py-0.5 text-[#10324E]">weddingConfig.ts</code> (<code className="font-mono text-xs bg-[#F2E3BA] px-1.5 py-0.5 text-[#10324E]">albumCondiviso.url</code>).
         </p>
       </div>
     );

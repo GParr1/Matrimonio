@@ -21,7 +21,7 @@ export const WEDDING_CONFIG = {
   regione: 'Lamezia Terme & Maida · Calabria',
   citazioneHero: 'Stessa terra, stesso mare, un unico amore',
   sottotitoloHero:
-      'Dalle radici della Magna Grecia alle nostre tradizioni: vi aspettiamo tra la Chiesa di San Domenico a Lamezia Terme e gli uliveti di Tenuta Balzano a Maida.',
+    'Dalle radici della Magna Grecia alle nostre tradizioni: vi aspettiamo tra la Chiesa di San Domenico a Lamezia Terme e gli uliveti di Tenuta Balzano a Maida.',
   sigilloFinale: 'La Calabria nel cuore',
 
   // Sezione "Il Nostro Matrimonio"
@@ -32,12 +32,12 @@ export const WEDDING_CONFIG = {
       nome: 'Chiesa di San Domenico',
       indirizzo: 'Corso Numistrano / Piazza Ardito, Nicastro · Lamezia Terme (CZ)',
       descrizione:
-          'Gioiello barocco seicentesco nel cuore storico di Nicastro, ricostruito dopo il 1638 dai principi d’Aquino accanto al celebre chiostro domenicano. Vi aspettiamo sul sagrato quindici minuti prima dell’inizio del rito.',
+        'Gioiello barocco seicentesco nel cuore storico di Nicastro, ricostruito dopo il 1638 dai principi d’Aquino accanto al celebre chiostro domenicano. Vi aspettiamo sul sagrato quindici minuti prima dell’inizio del rito.',
       mapsUrl:
-          'https://www.google.com/maps/search/?api=1&query=Chiesa+di+San+Domenico+Lamezia+Terme+CZ',
+        'https://www.google.com/maps/search/?api=1&query=Chiesa+di+San+Domenico+Lamezia+Terme+CZ',
       immagine: WEDDING_IMAGES.ceremony,
       didascaliaFigura:
-          'Fig. 01 — Chiesa di San Domenico (Nicastro, Lamezia Terme), interpretata nel tema Echi di Magna Grecia',
+        'Fig. 01 — Chiesa di San Domenico (Nicastro, Lamezia Terme), interpretata nel tema Echi di Magna Grecia',
     },
     {
       momento: 'Il Ricevimento',
@@ -45,12 +45,12 @@ export const WEDDING_CONFIG = {
       nome: 'Tenuta Balzano',
       indirizzo: 'Contrada Balzano, Maida (CZ)',
       descrizione:
-          'Dimora storica del Settecento immersa nelle colline di Maida tra uliveti secolari, giardini panoramici e la luminosa Sala Cristal. Qui brinderemo tra ceramiche blu, limoni, zagara e sapori autentici di Calabria.',
+        'Dimora storica del Settecento immersa nelle colline di Maida tra uliveti secolari, giardini panoramici e la luminosa Sala Cristal. Qui brinderemo tra ceramiche blu, limoni, zagara e sapori autentici di Calabria.',
       mapsUrl:
-          'https://www.google.com/maps/search/?api=1&query=Tenuta+Balzano+Maida+CZ',
+        'https://www.google.com/maps/search/?api=1&query=Tenuta+Balzano+Maida+CZ',
       immagine: WEDDING_IMAGES.reception,
       didascaliaFigura:
-          'Fig. 02 — Tenuta Balzano e la Sala Cristal tra gli ulivi di Maida, vestiti nel tema Echi di Magna Grecia',
+        'Fig. 02 — Tenuta Balzano e la Sala Cristal tra gli ulivi di Maida, vestiti nel tema Echi di Magna Grecia',
     },
   ] as VenueDetail[],
 
@@ -67,7 +67,7 @@ export const WEDDING_CONFIG = {
   regalo: {
     titolo: 'Il nostro viaggio',
     descrizione:
-        'Avervi con noi il 9 maggio tra Lamezia Terme e Maida sarà il dono più grande. Se desiderate accompagnare l’inizio della nostra nuova vita insieme, contribuirete al nostro viaggio di nozze tra i mari e le radici del Mediterraneo.',
+      'Avervi con noi il 9 maggio tra Lamezia Terme e Maida sarà il dono più grande. Se desiderate accompagnare l’inizio della nostra nuova vita insieme, contribuirete al nostro viaggio di nozze tra i mari e le radici del Mediterraneo.',
     intestatario: 'Giovanni & Alma (dati dimostrativi da aggiornare)',
     iban: 'IT00 A000 0000 0000 0000 0000 000',
     banca: 'Banca del Mediterraneo — Filiale Calabria',
