@@ -1,0 +1,142 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdminEmailVerified() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'giovanni.parrone89@gmail.com';
+    }
+
+    function isAdmin() {
+      return isAdminEmailVerified()
+        || (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalIntRange(data, field, minVal, maxVal) {
+      return !(field in data) || (data[field] is int && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    // --- Validation Blueprints ---
+    function isValidRsvp(data) {
+      let allowedKeys = [
+        'nome', 'email', 'telefono', 'partecipa', 'numeroPartecipanti',
+        'accompagnatori', 'bambini', 'preferenzeAlimentari', 'allergie',
+        'messaggio', 'tavoloId', 'dataInvio'
+      ];
+      return data.keys().hasAll(['nome', 'partecipa', 'dataInvio'])
+        && data.keys().hasOnly(allowedKeys)
+        && data.nome is string && data.nome.size() >= 2 && data.nome.size() <= 140
+        && data.partecipa in ['si', 'no']
+        && data.dataInvio is string && data.dataInvio.size() > 0 && data.dataInvio.size() <= 64
+        && isOptionalString(data, 'email', 160)
+        && isOptionalString(data, 'telefono', 40)
+        && isOptionalIntRange(data, 'numeroPartecipanti', 0, 15)
+        && isOptionalString(data, 'accompagnatori', 600)
+        && isOptionalIntRange(data, 'bambini', 0, 10)
+        && (!('preferenzeAlimentari' in data) || data.preferenzeAlimentari in [
+          'nessuna', 'vegetariano', 'vegano', 'pesce', 'senza_glutine', 'menu_bambino'
+        ])
+        && isOptionalString(data, 'allergie', 400)
+        && isOptionalString(data, 'messaggio', 1000)
+        && isOptionalString(data, 'tavoloId', 128);
+    }
+
+    function isValidTable(data) {
+      let allowedKeys = ['nome', 'sottotitolo', 'descrizione', 'capienza', 'ordine', 'invitatiDisplay'];
+      return data.keys().hasAll(['nome', 'capienza', 'ordine'])
+        && data.keys().hasOnly(allowedKeys)
+        && data.nome is string && data.nome.size() >= 2 && data.nome.size() <= 100
+        && isOptionalString(data, 'sottotitolo', 160)
+        && isOptionalString(data, 'descrizione', 360)
+        && data.capienza is int && data.capienza >= 1 && data.capienza <= 30
+        && data.ordine is int && data.ordine >= 0 && data.ordine <= 200
+        && (!('invitatiDisplay' in data) || (
+          data.invitatiDisplay is list
+          && data.invitatiDisplay.size() <= 30
+          && (data.invitatiDisplay.size() == 0 || data.invitatiDisplay[0] is string)
+        ));
+    }
+
+    function isValidPhoto(data) {
+      let allowedKeys = ['url', 'storagePath', 'didascalia', 'autore', 'categoria', 'approvata', 'dataCaricamento'];
+      return data.keys().hasAll(['url', 'autore', 'categoria', 'approvata', 'dataCaricamento'])
+        && data.keys().hasOnly(allowedKeys)
+        && data.url is string && data.url.size() > 8 && data.url.size() <= 1024
+        && (data.url.matches('^https://.*') || data.url.matches('^/src/assets/images/.*'))
+        && isOptionalString(data, 'storagePath', 512)
+        && isOptionalString(data, 'didascalia', 260)
+        && data.autore is string && data.autore.size() >= 1 && data.autore.size() <= 120
+        && data.categoria in ['sposi', 'luoghi', 'invitati', 'dettagli']
+        && data.approvata is bool
+        && data.dataCaricamento is string && data.dataCaricamento.size() > 0 && data.dataCaricamento.size() <= 64;
+    }
+
+    // --- RSVP Collection (PII strictly restricted to admins) ---
+    match /rsvps/{rsvpId} {
+      allow get: if isValidId(rsvpId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(rsvpId)
+        && isValidRsvp(incoming())
+        && (isAdmin() || !('tavoloId' in incoming()) || incoming().tavoloId == '');
+      allow update: if isValidId(rsvpId)
+        && isAdmin()
+        && isValidRsvp(incoming())
+        && incoming().dataInvio == existing().dataInvio;
+      allow delete: if isValidId(rsvpId) && isAdmin();
+    }
+
+    // --- Tableau Mariage Tables (Public read without PII) ---
+    match /tables/{tableId} {
+      allow get: if isValidId(tableId);
+      allow list: if true;
+      allow create: if isValidId(tableId) && isAdmin() && isValidTable(incoming());
+      allow update: if isValidId(tableId) && isAdmin() && isValidTable(incoming());
+      allow delete: if isValidId(tableId) && isAdmin();
+    }
+
+    // --- Gallery Photos (Moderation enforced on guest uploads) ---
+    match /gallery/{photoId} {
+      allow get: if isValidId(photoId) && (existing().approvata == true || isAdmin());
+      allow list: if resource.data.approvata == true || isAdmin();
+      allow create: if isValidId(photoId)
+        && isValidPhoto(incoming())
+        && (isAdmin() || incoming().approvata == false);
+      allow update: if isValidId(photoId) && isAdmin() && isValidPhoto(incoming());
+      allow delete: if isValidId(photoId) && isAdmin();
+    }
+
+    // --- Admins Allowlist ---
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isValidId(userId) && isAdmin();
+    }
+  }
+}

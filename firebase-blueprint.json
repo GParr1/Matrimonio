@@ -1,0 +1,183 @@
+{
+  "entities": {
+    "Rsvp": {
+      "title": "Rsvp",
+      "description": "Conferma di partecipazione (RSVP) inviata da un invitato o inserita dagli sposi.",
+      "type": "object",
+      "properties": {
+        "nome": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "description": "Nome e cognome dell'invitato principale"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Indirizzo email opzionale"
+        },
+        "telefono": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Numero di telefono opzionale"
+        },
+        "partecipa": {
+          "type": "string",
+          "enum": ["si", "no"],
+          "description": "Stato di partecipazione"
+        },
+        "numeroPartecipanti": {
+          "type": "integer",
+          "description": "Numero totale di adulti e bambini confermati (0-15)"
+        },
+        "accompagnatori": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Nomi degli eventuali accompagnatori"
+        },
+        "bambini": {
+          "type": "integer",
+          "description": "Numero di bambini presenti (0-10)"
+        },
+        "preferenzeAlimentari": {
+          "type": "string",
+          "enum": ["nessuna", "vegetariano", "vegano", "pesce", "senza_glutine", "menu_bambino"],
+          "description": "Preferenza menu principale"
+        },
+        "allergie": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Allergie, intolleranze o note dietetiche"
+        },
+        "messaggio": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Messaggio o dedica agli sposi"
+        },
+        "tavoloId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "ID del tavolo assegnato dagli amministratori"
+        },
+        "dataInvio": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Timestamp ISO di invio"
+        }
+      },
+      "required": ["nome", "partecipa", "dataInvio"]
+    },
+    "WeddingTable": {
+      "title": "WeddingTable",
+      "description": "Tavolo del Tableau Mariage ispirato alla Magna Grecia e alla Calabria.",
+      "type": "object",
+      "properties": {
+        "nome": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Nome evocativo del tavolo"
+        },
+        "sottotitolo": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Riferimento storico o botanico"
+        },
+        "descrizione": {
+          "type": "string",
+          "maxLength": 360,
+          "description": "Breve storia del nome scelto"
+        },
+        "capienza": {
+          "type": "integer",
+          "description": "Numero massimo di posti al tavolo (2-24)"
+        },
+        "ordine": {
+          "type": "integer",
+          "description": "Ordine di visualizzazione nel tableau"
+        },
+        "invitatiDisplay": {
+          "type": "array",
+          "description": "Lista limitata dei nomi esposti pubblicamente sul tableau (senza dati sensibili)"
+        }
+      },
+      "required": ["nome", "capienza", "ordine"]
+    },
+    "GalleryPhoto": {
+      "title": "GalleryPhoto",
+      "description": "Fotografia della galleria del matrimonio caricata dagli sposi o dagli invitati.",
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "maxLength": 1024,
+          "description": "URL pubblico della foto"
+        },
+        "storagePath": {
+          "type": "string",
+          "maxLength": 512,
+          "description": "Percorso su Firebase Storage"
+        },
+        "didascalia": {
+          "type": "string",
+          "maxLength": 260,
+          "description": "Didascalia della fotografia"
+        },
+        "autore": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Nome di chi ha caricato lo scatto"
+        },
+        "categoria": {
+          "type": "string",
+          "enum": ["sposi", "luoghi", "invitati", "dettagli"],
+          "description": "Categoria editoriale"
+        },
+        "approvata": {
+          "type": "boolean",
+          "description": "Visibile pubblicamente solo dopo approvazione degli sposi"
+        },
+        "dataCaricamento": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Timestamp ISO di caricamento"
+        }
+      },
+      "required": ["url", "autore", "categoria", "approvata", "dataCaricamento"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Amministratore autorizzato alla gestione del portale matrimoniale.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "nome": {
+          "type": "string",
+          "maxLength": 120
+        }
+      },
+      "required": ["email"]
+    }
+  },
+  "firestore": {
+    "/rsvps/{rsvpId}": {
+      "schema": { "$ref": "#/entities/Rsvp" },
+      "description": "Conferme RSVP degli invitati. Scrittura pubblica validata, lettura/modifica/eliminazione solo admin."
+    },
+    "/tables/{tableId}": {
+      "schema": { "$ref": "#/entities/WeddingTable" },
+      "description": "Tavoli del Tableau Mariage. Lettura pubblica dei soli nomi esposti, scrittura solo admin."
+    },
+    "/gallery/{photoId}": {
+      "schema": { "$ref": "#/entities/GalleryPhoto" },
+      "description": "Fotografie del matrimonio. Lettura pubblica delle sole foto approvate, caricamento con moderazione."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Elenco degli amministratori autorizzati per UID."
+    }
+  }
+}

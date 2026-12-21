@@ -1,111 +1,108 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+@import "tailwindcss";
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+@theme {
+  --font-display: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /*
+   * Palette "Echi di Magna Grecia" — Accessibile (WCAG AA/AAA) e color-blind friendly
+   * Separazione netta su luminanza e canale blu/giallo per protanopia, deuteranopia e tritanopia.
+   */
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
+  /* Oro & Agrumi · Luce di Calabria (superfici pergamena e testo bronzo leggibile) */
+  --color-parchment: #F8F2E4;
+  --color-parchment-deep: #EFE5CE;
+  --color-parchment-card: #FCF9F1;
+  --color-sand: #E2D2B0;
+  --color-hairline: #CDB88E;
+  --color-gold-ornament: #C48F1A;
+  --color-gold-text: #6B4A08;     /* ~7.3:1 su #F8F2E4 */
+  --color-gold: #C48F1A;
+  --color-bronze: #6B4A08;
+
+  /* Testo neutro scuro caldo */
+  --color-ink: #1F1B14;           /* ~15.4:1 su #F8F2E4 */
+  --color-stone-muted: #4E4536;   /* ~8.3:1 su #F8F2E4 */
+
+  /* Blu Ceramica · Mare & Polis (canale blu primario, sempre distinto) */
+  --color-ceramic: #194B73;       /* ~8.3:1 su #F8F2E4 */
+  --color-ceramic-deep: #10324E;  /* ~12.1:1 su #F8F2E4 */
+  --color-ceramic-tint: #EAF0F5;
+
+  /* Verde Ulivo · Radici (bassa luminanza, ben separato dal rosso) */
+  --color-olive: #2E4420;         /* ~9.6:1 su #F8F2E4, ~10.8:1 con bianco */
+  --color-olive-deep: #213217;
+  --color-olive-tint: #EDF2E8;
+
+  /* Rosso Peperoncino · Tradizione (sempre abbinato a icone/etichette testuali) */
+  --color-chili: #9E2118;         /* ~6.3:1 su #F8F2E4 */
+  --color-chili-deep: #7A1811;
+  --color-chili-tint: #F9EBE8;
+}
+
+@layer base {
+  html {
+    background-color: #F8F2E4;
+    color: #1F1B14;
+    font-family: "Manrope", system-ui, -apple-system, sans-serif;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    text-wrap: balance;
+  }
+
+  /* Focus ad alto contrasto in Blu Ceramica per tastiera e ipovedenti */
+  :focus-visible {
+    outline: 3px solid #194B73;
+    outline-offset: 2px;
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+/* Superficie pergamena ispirata alle maioliche e agli agrumi calabresi */
+.parchment-surface {
+  background-color: #F8F2E4;
+  background-image:
+    radial-gradient(ellipse at 16% 12%, rgba(196, 143, 26, 0.09) 0%, transparent 50%),
+    radial-gradient(ellipse at 86% 86%, rgba(25, 75, 115, 0.07) 0%, transparent 46%);
+}
+
+/* Cornice classica doppia in Oro & Agrumi */
+.echi-frame {
+  border: 1.5px solid #C48F1A;
+  box-shadow: inset 0 0 0 4px #FCF9F1, inset 0 0 0 5px rgba(25, 75, 115, 0.25);
+}
+
+/* Greca ellenica dorata */
+.greek-meander-border {
+  height: 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12' viewBox='0 0 48 12'%3E%3Cpath d='M0 10h14V2H4v4h6V4H6' fill='none' stroke='%239A6C0E' stroke-width='1.35' stroke-opacity='0.82'/%3E%3Cpath d='M24 10h14V2H28v4h6V4h-4' fill='none' stroke='%239A6C0E' stroke-width='1.35' stroke-opacity='0.82'/%3E%3Cline x1='14' y1='10' x2='24' y2='10' stroke='%239A6C0E' stroke-width='1.35' stroke-opacity='0.82'/%3E%3Cline x1='38' y1='10' x2='48' y2='10' stroke='%239A6C0E' stroke-width='1.35' stroke-opacity='0.82'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: center;
+}
+
+/* Greca ellenica blu ceramica ad alto contrasto */
+.greek-meander-ceramic {
+  height: 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12' viewBox='0 0 48 12'%3E%3Cpath d='M0 10h14V2H4v4h6V4H6' fill='none' stroke='%23194B73' stroke-width='1.35' stroke-opacity='0.8'/%3E%3Cpath d='M24 10h14V2H28v4h6V4h-4' fill='none' stroke='%23194B73' stroke-width='1.35' stroke-opacity='0.8'/%3E%3Cline x1='14' y1='10' x2='24' y2='10' stroke='%23194B73' stroke-width='1.35' stroke-opacity='0.8'/%3E%3Cline x1='38' y1='10' x2='48' y2='10' stroke='%23194B73' stroke-width='1.35' stroke-opacity='0.8'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: center;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-classical {
+  font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
-
-body {
-  margin: 0;
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
 }

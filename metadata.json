@@ -1,0 +1,6 @@
+{
+  "name": "Giovanni & Alma — 9 Maggio 2027",
+  "description": "Sito ufficiale del matrimonio di Giovanni e Alma in Calabria, ispirato all'arte della Magna Grecia e alle tradizioni mediterranee. Conferma RSVP, tableau mariage, galleria fotografica e area amministrativa.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,244 @@
+import type { DietaryPreference, GalleryPhoto, VenueDetail, WeddingTable } from '../types/wedding';
+
+export const WEDDING_IMAGES = {
+  hero: '/src/assets/images/echi_hero_backdrop_1797882269318.jpg',
+  ceremony: '/src/assets/images/echi_san_domenico_1797882270080.jpg',
+  reception: '/src/assets/images/echi_tenuta_balzano_1797882268627.jpg',
+  centerpiece: '/src/assets/images/echi_centrotavola_1797882269863.jpg',
+  tableauBanner: '/src/assets/images/echi_tableau_banner_1797882271835.jpg',
+  calabriaCoast: '/src/assets/images/gallery_calabria_coast_1797876154327.jpg',
+} as const;
+
+export const WEDDING_CONFIG = {
+  tema: 'Echi di Magna Grecia',
+  sposo: 'Giovanni',
+  sposa: 'Alma',
+  titoloCoppia: 'Giovanni & Alma',
+  dataTesto: '9 Maggio 2027',
+  dataBreve: '09 · 05 · 2027',
+  // Data target per il countdown (Chiesa di San Domenico, ore 16:00 ora italiana)
+  dataTargetIso: '2027-05-09T16:00:00+02:00',
+  regione: 'Lamezia Terme & Maida · Calabria',
+  citazioneHero: 'Stessa terra, stesso mare, un unico amore',
+  sottotitoloHero:
+      'Dalle radici della Magna Grecia alle nostre tradizioni: vi aspettiamo tra la Chiesa di San Domenico a Lamezia Terme e gli uliveti di Tenuta Balzano a Maida.',
+  sigilloFinale: 'La Calabria nel cuore',
+
+  // Sezione "Il Nostro Matrimonio"
+  luoghi: [
+    {
+      momento: 'La Cerimonia',
+      orario: 'Ore 16:00',
+      nome: 'Chiesa di San Domenico',
+      indirizzo: 'Corso Numistrano / Piazza Ardito, Nicastro · Lamezia Terme (CZ)',
+      descrizione:
+          'Gioiello barocco seicentesco nel cuore storico di Nicastro, ricostruito dopo il 1638 dai principi d’Aquino accanto al celebre chiostro domenicano. Vi aspettiamo sul sagrato quindici minuti prima dell’inizio del rito.',
+      mapsUrl:
+          'https://www.google.com/maps/search/?api=1&query=Chiesa+di+San+Domenico+Lamezia+Terme+CZ',
+      immagine: WEDDING_IMAGES.ceremony,
+      didascaliaFigura:
+          'Fig. 01 — Chiesa di San Domenico (Nicastro, Lamezia Terme), interpretata nel tema Echi di Magna Grecia',
+    },
+    {
+      momento: 'Il Ricevimento',
+      orario: 'A seguire',
+      nome: 'Tenuta Balzano',
+      indirizzo: 'Contrada Balzano, Maida (CZ)',
+      descrizione:
+          'Dimora storica del Settecento immersa nelle colline di Maida tra uliveti secolari, giardini panoramici e la luminosa Sala Cristal. Qui brinderemo tra ceramiche blu, limoni, zagara e sapori autentici di Calabria.',
+      mapsUrl:
+          'https://www.google.com/maps/search/?api=1&query=Tenuta+Balzano+Maida+CZ',
+      immagine: WEDDING_IMAGES.reception,
+      didascaliaFigura:
+          'Fig. 02 — Tenuta Balzano e la Sala Cristal tra gli ulivi di Maida, vestiti nel tema Echi di Magna Grecia',
+    },
+  ] as VenueDetail[],
+
+  programmaGiornata: [
+    { ora: '15:45', voce: 'Accoglienza sul sagrato della Chiesa di San Domenico a Nicastro' },
+    { ora: '16:00', voce: 'Celebrazione del Matrimonio a Lamezia Terme' },
+    { ora: '18:00', voce: 'Aperitivo di benvenuto nei giardini di Tenuta Balzano, Maida' },
+    { ora: '19:30', voce: 'Cena nuziale in Sala Cristal tra profumi ed echi della Magna Grecia' },
+    { ora: '22:30', voce: 'Taglio della torta sotto gli ulivi illuminati' },
+    { ora: '23:00', voce: 'Musica dal vivo e brindisi fino a tarda notte' },
+  ],
+
+  // Sezione "Regalo / Viaggio di Nozze" (dati dimostrativi modificabili)
+  regalo: {
+    titolo: 'Il nostro viaggio',
+    descrizione:
+        'Avervi con noi il 9 maggio tra Lamezia Terme e Maida sarà il dono più grande. Se desiderate accompagnare l’inizio della nostra nuova vita insieme, contribuirete al nostro viaggio di nozze tra i mari e le radici del Mediterraneo.',
+    intestatario: 'Giovanni & Alma (dati dimostrativi da aggiornare)',
+    iban: 'IT00 A000 0000 0000 0000 0000 000',
+    banca: 'Banca del Mediterraneo — Filiale Calabria',
+    causale: 'Viaggio di nozze Giovanni e Alma',
+  },
+
+  // Sezione "Contatti"
+  contatti: [
+    {
+      nome: 'Giovanni',
+      ruolo: 'Lo Sposo',
+      telefono: '+39 340 000 0001',
+      email: 'giovanni.parrone89@gmail.com',
+    },
+    {
+      nome: 'Alma',
+      ruolo: 'La Sposa',
+      telefono: '+39 340 000 0002',
+      email: 'alma.matrimonio@example.com',
+    },
+  ],
+  // Album condiviso gratuito (Google Foto o Google Drive)
+  // Incolla qui il link pubblico di condivisione del tuo album (es. https://photos.app.goo.gl/... oppure https://drive.google.com/...)
+  albumCondiviso: {
+    titolo: 'Album Condiviso degli Invitati',
+    descrizione:
+        'Caricate le vostre foto e i vostri video della giornata nel nostro album condiviso gratuito su Google Foto o Google Drive.',
+    url: 'https://photos.app.goo.gl/m4Y4g7KG3eaeEtoJ9',
+  },
+  scadenzaRsvp: '31 Marzo 2027',
+} as const;
+
+export const DIETARY_LABELS: Record<DietaryPreference, string> = {
+  nessuna: 'Menu tradizionale',
+  pesce: 'Preferenza pesce',
+  vegetariano: 'Vegetariano',
+  vegano: 'Vegano',
+  senza_glutine: 'Senza glutine',
+  menu_bambino: 'Menu bambino',
+};
+
+// Gli 8 tavoli ispirati direttamente al Tableau Mariage "Echi di Magna Grecia"
+export const DEFAULT_DEMO_TABLES: WeddingTable[] = [
+  {
+    id: 'demo-locri',
+    nome: 'Locri',
+    sottotitolo: 'Antica polis · Anfora ellenica',
+    descrizione: 'La forza delle radici',
+    capienza: 10,
+    ordine: 1,
+    invitatiDisplay: ['Assegnazioni in aggiornamento dalla Dashboard'],
+  },
+  {
+    id: 'demo-sibari',
+    nome: 'Sibari',
+    sottotitolo: 'Piana fertile · Ramo d’ulivo',
+    descrizione: 'La ricchezza della terra',
+    capienza: 10,
+    ordine: 2,
+    invitatiDisplay: ['Assegnazioni in aggiornamento dalla Dashboard'],
+  },
+  {
+    id: 'demo-crotone',
+    nome: 'Crotone',
+    sottotitolo: 'Costa ionica · Tridente',
+    descrizione: 'Il mare unisce',
+    capienza: 10,
+    ordine: 3,
+    invitatiDisplay: ['Assegnazioni in aggiornamento dalla Dashboard'],
+  },
+  {
+    id: 'demo-reggio',
+    nome: 'Reggio Calabria',
+    sottotitolo: 'Stretto · Magna Grecia',
+    descrizione: 'Tra due mari',
+    capienza: 10,
+    ordine: 4,
+    invitatiDisplay: ['Assegnazioni in aggiornamento dalla Dashboard'],
+  },
+  {
+    id: 'demo-zagara',
+    nome: 'La Zagara',
+    sottotitolo: 'Fiore d’arancio',
+    descrizione: 'Il profumo dell’amore',
+    capienza: 10,
+    ordine: 5,
+    invitatiDisplay: ['Assegnazioni in aggiornamento dalla Dashboard'],
+  },
+  {
+    id: 'demo-bergamotto',
+    nome: 'Bergamotto',
+    sottotitolo: 'Oro verde calabrese',
+    descrizione: 'Dolce come la vita',
+    capienza: 10,
+    ordine: 6,
+    invitatiDisplay: ['Assegnazioni in aggiornamento dalla Dashboard'],
+  },
+  {
+    id: 'demo-cedro',
+    nome: 'Cedro',
+    sottotitolo: 'Riviera dei Cedri',
+    descrizione: 'Luce e speranza',
+    capienza: 10,
+    ordine: 7,
+    invitatiDisplay: ['Assegnazioni in aggiornamento dalla Dashboard'],
+  },
+  {
+    id: 'demo-ulivo',
+    nome: 'Ulivo',
+    sottotitolo: 'Albero sacro mediterraneo',
+    descrizione: 'Per sempre',
+    capienza: 10,
+    ordine: 8,
+    invitatiDisplay: ['Assegnazioni in aggiornamento dalla Dashboard'],
+  },
+];
+
+// Galleria editoriale curata "Echi di Magna Grecia"
+export const CURATED_GALLERY_PHOTOS: GalleryPhoto[] = [
+  {
+    id: 'editorial-1',
+    url: WEDDING_IMAGES.hero,
+    didascalia: 'Colonne doriche sul mare di Calabria tra limoni, zagara e peperoncini',
+    autore: 'Echi di Magna Grecia',
+    categoria: 'luoghi',
+    approvata: true,
+    dataCaricamento: '2026-10-01T10:00:00.000Z',
+  },
+  {
+    id: 'editorial-2',
+    url: WEDDING_IMAGES.ceremony,
+    didascalia: 'Chiesa di San Domenico a Lamezia Terme · Cerimonia delle ore 16:00',
+    autore: 'Echi di Magna Grecia',
+    categoria: 'luoghi',
+    approvata: true,
+    dataCaricamento: '2026-10-02T10:00:00.000Z',
+  },
+  {
+    id: 'editorial-3',
+    url: WEDDING_IMAGES.reception,
+    didascalia: 'Tenuta Balzano e Sala Cristal tra gli uliveti secolari di Maida',
+    autore: 'Echi di Magna Grecia',
+    categoria: 'luoghi',
+    approvata: true,
+    dataCaricamento: '2026-10-03T10:00:00.000Z',
+  },
+  {
+    id: 'editorial-4',
+    url: WEDDING_IMAGES.centerpiece,
+    didascalia: 'Centrotavola in ceramica blu con arance, limoni, zagara e peperoncino calabrese',
+    autore: 'Echi di Magna Grecia',
+    categoria: 'dettagli',
+    approvata: true,
+    dataCaricamento: '2026-10-04T10:00:00.000Z',
+  },
+  {
+    id: 'editorial-5',
+    url: WEDDING_IMAGES.tableauBanner,
+    didascalia: 'Ispirazione Tableau Mariage su pergamena antica con anfore e bergamotto',
+    autore: 'Echi di Magna Grecia',
+    categoria: 'dettagli',
+    approvata: true,
+    dataCaricamento: '2026-10-05T10:00:00.000Z',
+  },
+  {
+    id: 'editorial-6',
+    url: WEDDING_IMAGES.calabriaCoast,
+    didascalia: 'La Calabria nel cuore: costa dorata e borghi affacciati sul mare',
+    autore: 'Echi di Magna Grecia',
+    categoria: 'luoghi',
+    approvata: true,
+    dataCaricamento: '2026-10-06T10:00:00.000Z',
+  },
+];
