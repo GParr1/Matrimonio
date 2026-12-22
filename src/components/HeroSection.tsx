@@ -67,24 +67,24 @@ export function HeroSection() {
         />
       </div>
 
-      {/* Main Content (no vertical JS motion -> zero CLS & zero forced reflow) */}
+      {/* Main Content (stabilized heights + preloaded metric-matched fonts -> zero CLS) */}
       <div className="relative z-10 max-w-7xl w-full mx-auto px-6 pt-28 pb-12 md:pb-14 text-[#F8F2E4]">
-        <div className="max-w-3xl hero-fade">
-          <p className="font-classical text-xs sm:text-sm font-medium tracking-[0.26em] uppercase text-[#F3D27A] mb-3">
+        <div className="max-w-3xl min-h-[290px] sm:min-h-[340px] flex flex-col justify-end hero-fade">
+          <p className="font-classical text-xs sm:text-sm font-medium tracking-[0.26em] uppercase text-[#F3D27A] mb-3 min-h-[1.25rem]">
             {WEDDING_CONFIG.tema} · {WEDDING_CONFIG.dataTesto}
           </p>
 
-          <h1 className="font-serif text-5xl sm:text-7xl lg:text-[5.5rem] font-medium leading-[0.98] tracking-tight text-white">
+          <h1 className="font-serif text-5xl sm:text-7xl lg:text-[5.5rem] font-medium leading-[1.02] tracking-tight text-white">
             {WEDDING_CONFIG.sposo}{' '}
             <span className="italic font-normal text-[#F3D27A]">&amp;</span>{' '}
             {WEDDING_CONFIG.sposa}
           </h1>
 
-          <p className="mt-4 font-serif italic text-2xl sm:text-3xl text-[#F8F2E4] leading-snug max-w-xl">
+          <p className="mt-4 font-serif italic text-2xl sm:text-3xl text-[#F8F2E4] leading-[1.28] max-w-xl">
             “{WEDDING_CONFIG.citazioneHero}”
           </p>
 
-          <p className="mt-2.5 text-xs sm:text-sm tracking-[0.14em] uppercase text-[#F3D27A]">
+          <p className="mt-2.5 text-xs sm:text-sm tracking-[0.14em] uppercase text-[#F3D27A] leading-relaxed">
             Chiesa di San Domenico, Lamezia Terme · Ore 16:00 · Tenuta Balzano, Maida
           </p>
 
@@ -105,7 +105,7 @@ export function HeroSection() {
         </div>
 
         {/* Rich Blu Ceramica Countdown Strip */}
-        <div className="mt-12 md:mt-14 pt-6 border-t-2 border-[#C48F1A] flex flex-col sm:flex-row sm:items-end justify-between gap-6 hero-fade">
+        <div className="mt-12 md:mt-14 pt-6 border-t-2 border-[#C48F1A] flex flex-col sm:flex-row sm:items-end justify-between gap-6 min-h-[112px] hero-fade">
           <div className="grid grid-cols-4 gap-6 sm:gap-10 max-w-md">
             {countdownItems.map((item) => (
               <div key={item.label}>

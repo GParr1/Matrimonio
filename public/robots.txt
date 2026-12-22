@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /bnb
+
+Sitemap: https://matrimonio-dce46.web.app/sitemap.xml

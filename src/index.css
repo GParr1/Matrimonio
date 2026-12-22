@@ -1,9 +1,36 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Cormorant Fallback";
+  src: local("Georgia"), local("Times New Roman");
+  size-adjust: 92%;
+  ascent-override: 98%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Cinzel Fallback";
+  src: local("Georgia"), local("Times New Roman");
+  size-adjust: 108%;
+  ascent-override: 92%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Manrope Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Roboto");
+  size-adjust: 102%;
+  ascent-override: 104%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+}
+
 @theme {
-  --font-display: "Cinzel", "Cormorant Garamond", Georgia, serif;
-  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-display: "Cinzel", "Cinzel Fallback", Georgia, serif;
+  --font-serif: "Cormorant Garamond", "Cormorant Fallback", Georgia, serif;
+  --font-sans: "Manrope", "Manrope Fallback", system-ui, -apple-system, sans-serif;
 
   /*
    * Palette "Echi di Magna Grecia" — Accessibile (WCAG AA/AAA) e color-blind friendly
@@ -45,11 +72,11 @@
   html {
     background-color: #F8F2E4;
     color: #1F1B14;
-    font-family: "Manrope", system-ui, -apple-system, sans-serif;
+    font-family: "Manrope", "Manrope Fallback", system-ui, -apple-system, sans-serif;
   }
 
   h1, h2, h3, h4 {
-    font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    font-family: "Cormorant Garamond", "Cormorant Fallback", Georgia, serif;
     text-wrap: balance;
   }
 
@@ -95,7 +122,7 @@
 }
 
 .font-classical {
-  font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  font-family: "Cinzel", "Cinzel Fallback", Georgia, serif;
 }
 
 @keyframes heroFadeIn {

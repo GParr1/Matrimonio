@@ -2,15 +2,63 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import { defineConfig } from 'vite';
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
+      // Preloads critical woff2 fonts + hero WebP image in dist/index.html to kill CLS & speed up LCP
+      {
+        name: 'inject-critical-preloads',
+        apply: 'build',
+        transformIndexHtml(html, ctx) {
+          const bundle = ctx.bundle;
+          if (!bundle) return html;
+          const tags: Array<{
+            tag: string;
+            attrs: Record<string, string>;
+            injectTo: 'head-prepend';
+          }> = [];
+          for (const fileName of Object.keys(bundle)) {
+            if (
+              fileName.endsWith('.woff2') &&
+              (fileName.includes('cormorant-garamond-latin-400-normal') ||
+                fileName.includes('cormorant-garamond-latin-600-normal') ||
+                fileName.includes('manrope-latin-400-normal') ||
+                fileName.includes('cinzel-latin-500-normal'))
+            ) {
+              tags.push({
+                tag: 'link',
+                attrs: {
+                  rel: 'preload',
+                  as: 'font',
+                  type: 'font/woff2',
+                  href: `/${fileName}`,
+                  crossorigin: '',
+                },
+                injectTo: 'head-prepend',
+              });
+            }
+            if (fileName.endsWith('.webp') && fileName.includes('echi_hero_backdrop')) {
+              tags.push({
+                tag: 'link',
+                attrs: {
+                  rel: 'preload',
+                  as: 'image',
+                  type: 'image/webp',
+                  href: `/${fileName}`,
+                  fetchpriority: 'high',
+                },
+                injectTo: 'head-prepend',
+              });
+            }
+          }
+          return { html, tags };
+        },
+      },
+      // Copies src/assets into dist/ so root-relative URLs still resolve
       // in production builds. Do not remove.
       {
         name: 'copy-unbundled-src-assets',
@@ -19,11 +67,11 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+            fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
           }
         },
       },
@@ -36,7 +84,7 @@ export default defineConfig(() => {
     resolve: {
       dedupe: ['react', 'react-dom'],
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     server: {

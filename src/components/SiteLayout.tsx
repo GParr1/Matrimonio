@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { Footer } from './ContactsAndFooter';
@@ -10,9 +10,14 @@ interface SiteLayoutProps {
 
 export function SiteLayout({ children, heroOverlay = false }: SiteLayoutProps) {
   const { pathname } = useLocation();
+  const prevPathRef = useRef(pathname);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    // Scorri in alto solo al cambio pagina reale, mai al primo mount (evita forced reflow)
+    if (prevPathRef.current !== pathname) {
+      prevPathRef.current = pathname;
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
   }, [pathname]);
 
   return (

@@ -7,8 +7,6 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { doc, getDoc } from 'firebase/firestore';
-import { db } from '../lib/firebase';
 import { DEMO_INVITATION } from '../config/weddingConfig';
 import type { BnbStructure, Invitation } from '../types/wedding';
 
@@ -37,6 +35,21 @@ interface InviteContextValue {
 
 const InviteContext = createContext<InviteContextValue | null>(null);
 
+// Import dinamico di Firebase: evita di caricare l'intero SDK e aprire connessioni
+// Firestore finché un invitato non inserisce o non ha già salvato un codice invito.
+async function fetchFirestoreDoc<T>(collectionName: string, docId: string): Promise<T | null> {
+  const [{ doc, getDoc }, { db }] = await Promise.all([
+    import('firebase/firestore'),
+    import('../lib/firebase'),
+  ]);
+  const snap = await getDoc(doc(db, collectionName, docId));
+  if (!snap.exists()) return null;
+  return {
+    id: snap.id,
+    ...(snap.data() as Record<string, unknown>),
+  } as T;
+}
+
 export function InviteProvider({ children }: { children: ReactNode }) {
   const [invitation, setInvitation] = useState<Invitation | null>(null);
   const [assignedBnb, setAssignedBnb] = useState<BnbStructure | null>(null);
@@ -45,13 +58,8 @@ export function InviteProvider({ children }: { children: ReactNode }) {
 
   const fetchInvitationByCode = useCallback(async (code: string): Promise<Invitation | null> => {
     try {
-      const snap = await getDoc(doc(db, 'invitations', code));
-      if (snap.exists()) {
-        return {
-          id: snap.id,
-          ...(snap.data() as Omit<Invitation, 'id'>),
-        };
-      }
+      const found = await fetchFirestoreDoc<Invitation>('invitations', code);
+      if (found) return found;
     } catch {
       // Fallback silenzioso solo per il codice dimostrativo se Firestore non contiene ancora il doc o le regole non sono pubblicate
     }
@@ -109,16 +117,9 @@ export function InviteProvider({ children }: { children: ReactNode }) {
       }
       setLoadingBnb(true);
       try {
-        const snap = await getDoc(doc(db, 'bnbs', invitation.bnbId.trim()));
+        const found = await fetchFirestoreDoc<BnbStructure>('bnbs', invitation.bnbId.trim());
         if (!active) return;
-        if (snap.exists()) {
-          setAssignedBnb({
-            id: snap.id,
-            ...(snap.data() as Omit<BnbStructure, 'id'>),
-          });
-        } else {
-          setAssignedBnb(null);
-        }
+        setAssignedBnb(found);
       } catch {
         if (active) setAssignedBnb(null);
       } finally {
