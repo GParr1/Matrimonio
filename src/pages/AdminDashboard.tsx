@@ -106,7 +106,9 @@ export default function AdminDashboard() {
   }, []);
 
   const loadAllData = useCallback(async () => {
-    if (!auth.currentUser) return;
+    if (!auth.currentUser) {
+      return;
+    }
     setLoadingData(true);
     setDataError('');
 
@@ -196,7 +198,7 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     if (authReady && user && isAuthorized) {
-      void loadAllData();
+      loadAllData();
     }
   }, [authReady, user, isAuthorized, loadAllData]);
 

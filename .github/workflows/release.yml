@@ -67,8 +67,8 @@ jobs:
       - name: Installa dipendenze
         run: npm install --include=optional
 
-#      - name: Controllo tipi TypeScript
-#        run: npm run lint
+      - name: Controllo tipi TypeScript
+        run: npm run lint
 #
 #      - name: ESLint
 #        run: npm run lint:eslint
