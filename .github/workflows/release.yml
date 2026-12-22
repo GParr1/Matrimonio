@@ -104,6 +104,10 @@ jobs:
           printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/firebase-sa.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-sa.json" >> "$GITHUB_ENV"
 
+      - name: Verifica identità Firebase
+        run: |
+          echo "Progetto configurato: $VITE_FIREBASE_PROJECT_ID"
+          node -e "const fs=require('fs'); const j=JSON.parse(fs.readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS)); console.log('Service Account:', j.client_email); console.log('Project ID:', j.project_id)"
       - name: Esegui npm run deploy (build + Firebase Hosting & Firestore Rules)
         run: npm run deploy
 
