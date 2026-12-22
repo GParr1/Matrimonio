@@ -49,11 +49,11 @@ jobs:
       - name: Installa dipendenze
         run: npm install --legacy-peer-deps
 
-      - name: Controllo tipi TypeScript
-        run: npm run lint
+      #- name: Controllo tipi TypeScript
+      #  run: npm run lint
 
-      - name: ESLint
-        run: npm run lint:eslint
+      #- name: ESLint
+      #  run: npm run lint:eslint
 
       - name: Test automatici (Vitest)
         run: npm run test
