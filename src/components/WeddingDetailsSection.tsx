@@ -16,7 +16,7 @@ export function WeddingDetailsSection() {
           </h1>
           <div className="greek-meander-border w-40 mx-auto my-5" aria-hidden="true" />
           <p className="text-[15px] text-[#F8F2E4]/95 leading-relaxed">
-            Il 9 maggio 2027 ci ritroveremo alle ore 16:00 alla Chiesa di San Domenico (Nicastro, Lamezia Terme) e poi celebreremo insieme tra gli ulivi e la Sala Cristal di Tenuta Balzano a Maida.
+            Il 9 maggio 2027 ci ritroveremo alle ore 16:00 alla Chiesa di San Domenico (Nicastro, Lamezia Terme) e poi celebreremo insieme tra gli ulivi e le Sale di Tenuta Balzano a Maida.
           </p>
         </div>
       </div>

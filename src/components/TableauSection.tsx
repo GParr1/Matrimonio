@@ -152,7 +152,7 @@ export function TableauSection() {
                 />
               </div>
               <figcaption className="mt-2 text-center font-serif italic text-xs text-[#4E4536]">
-                Fig. 03 — Ispirazione Echi di Magna Grecia · Tenuta Balzano, Maida
+
               </figcaption>
             </figure>
           </div>

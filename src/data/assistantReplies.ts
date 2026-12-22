@@ -277,7 +277,7 @@ export const ASSISTANT_COPY: Record<
     arrival:
       'Per arrivare comodamente il 9 maggio:\n• In aereo: Aeroporto Internazionale di Lamezia Terme (SUF), a circa 15–20 minuti dal centro e da Tenuta Balzano.\n• In treno: Stazione di Lamezia Terme Centrale (collegamenti Frecciarossa/Intercity).\n• In auto: Autostrada A2 del Mediterraneo, uscita Lamezia Terme per la Chiesa di San Domenico (Nicastro) e uscita Maida/Lamezia per Tenuta Balzano (Contrada Balzano, Maida).',
     schedule: (dateText) =>
-      `Vi aspettiamo domenica ${dateText}:\n• 15:45 – Accoglienza in Chiesa di San Domenico (Nicastro, Lamezia Terme)\n• 16:00 – Celebrazione del matrimonio\n• 18:00 – Aperitivo nei giardini di Tenuta Balzano (Maida)\n• 19:30 – Cena in Sala Cristal\n• 22:30 – Taglio della torta\n• 23:00 – Musica e brindisi`,
+      `Vi aspettiamo domenica ${dateText}:\n• 15:45 – Accoglienza in Chiesa di San Domenico (Nicastro, Lamezia Terme)\n• 16:00 – Celebrazione del matrimonio\n• 18:00 – Aperitivo nei giardini di Tenuta Balzano (Maida)\n• 19:30 – Cena\n• 22:30 – Taglio della torta\n• 23:00 – Musica e brindisi`,
     rsvp: (deadline, code) =>
       `Puoi confermare la presenza entro il ${deadline} dalla pagina RSVP, indicando numero di partecipanti, bambini, eventuali allergie o intolleranze e preferenze di menu.${code ? ` Il tuo invito (${code}) precompila già i tuoi dati!` : ''}`,
     gift:
@@ -365,7 +365,7 @@ export const ASSISTANT_COPY: Record<
     arrival:
       'How to arrive comfortably on 9 May:\n• By plane: Lamezia Terme International Airport (SUF), about 15–20 minutes from the city center and Tenuta Balzano.\n• By train: Lamezia Terme Centrale station (Frecciarossa / Intercity connections).\n• By car: A2 Autostrada del Mediterraneo — Lamezia Terme exit for San Domenico Church (Nicastro) and Maida/Lamezia exit for Tenuta Balzano (Contrada Balzano, Maida).',
     schedule: (dateText) =>
-      `We look forward to welcoming you on Sunday, ${dateText}:\n• 15:45 – Welcome at San Domenico Church (Nicastro, Lamezia Terme)\n• 16:00 – Wedding ceremony\n• 18:00 – Aperitivo in the gardens of Tenuta Balzano (Maida)\n• 19:30 – Dinner in Sala Cristal\n• 22:30 – Cake cutting\n• 23:00 – Music and toast`,
+      `We look forward to welcoming you on Sunday, ${dateText}:\n• 15:45 – Welcome at San Domenico Church (Nicastro, Lamezia Terme)\n• 16:00 – Wedding ceremony\n• 18:00 – Aperitivo in the gardens of Tenuta Balzano (Maida)\n• 19:30 – Dinner\n• 22:30 – Cake cutting\n• 23:00 – Music and toast`,
     rsvp: (deadline, code) =>
       `You can confirm your attendance by ${deadline} on the RSVP page, indicating the number of guests, children, any allergies or intolerances, and menu preferences.${code ? ` Your code (${code}) already pre-fills your details!` : ''}`,
     gift:
@@ -452,7 +452,7 @@ export const ASSISTANT_COPY: Record<
     arrival:
       'Cómo llegar cómodamente el 9 de mayo:\n• En avión: Aeropuerto Internacional de Lamezia Terme (SUF), a unos 15–20 minutos del centro y de Tenuta Balzano.\n• En tren: Estación Lamezia Terme Centrale (conexiones Frecciarossa / Intercity).\n• En coche: Autopista A2 del Mediterraneo, salida Lamezia Terme para la Iglesia de San Domenico (Nicastro) y salida Maida/Lamezia para Tenuta Balzano (Contrada Balzano, Maida).',
     schedule: (dateText) =>
-      `Os esperamos el domingo ${dateText}:\n• 15:45 – Bienvenida en la Iglesia de San Domenico (Nicastro, Lamezia Terme)\n• 16:00 – Ceremonia de la boda\n• 18:00 – Aperitivo en los jardines de Tenuta Balzano (Maida)\n• 19:30 – Cena en la Sala Cristal\n• 22:30 – Corte de la tarta\n• 23:00 – Música y brindis`,
+      `Os esperamos el domingo ${dateText}:\n• 15:45 – Bienvenida en la Iglesia de San Domenico (Nicastro, Lamezia Terme)\n• 16:00 – Ceremonia de la boda\n• 18:00 – Aperitivo en los jardines de Tenuta Balzano (Maida)\n• 19:30 – Cena\n• 22:30 – Corte de la tarta\n• 23:00 – Música y brindis`,
     rsvp: (deadline, code) =>
       `Puedes confirmar tu asistencia antes del ${deadline} desde la página RSVP, indicando el número de invitados, niños, alergias o intolerancias y preferencias de menú.${code ? ` ¡Tu código (${code}) ya rellena tus datos automáticamente!` : ''}`,
     gift:
