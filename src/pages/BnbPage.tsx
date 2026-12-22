@@ -135,7 +135,7 @@ export default function BnbPage() {
                       <div className="flex items-center gap-3 text-sm">
                         <Phone className="w-4 h-4 text-[#6B4A08] shrink-0" aria-hidden="true" />
                         <a
-                          href={`tel:${assignedBnb.telefono.replace(/\s+/g, '')}`}
+                          href={`tel:${assignedBnb.telefono.replace(/[^\d+]/g, '')}`}
                           className="font-semibold text-[#194B73] hover:underline tabular-nums"
                         >
                           {assignedBnb.telefono}
@@ -158,7 +158,13 @@ export default function BnbPage() {
                       </div>
                     )}
 
-                    {assignedBnb.mapsUrl && /^https:\/\//i.test(assignedBnb.mapsUrl) && (
+                    {assignedBnb.mapsUrl && (() => {
+                      try {
+                        return new URL(assignedBnb.mapsUrl).protocol === 'https:';
+                      } catch {
+                        return false;
+                      }
+                    })() && (
                       <div className="pt-3">
                         <a
                           href={assignedBnb.mapsUrl}

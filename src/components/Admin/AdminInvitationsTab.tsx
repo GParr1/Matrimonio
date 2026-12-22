@@ -30,9 +30,11 @@ function generateRandomCode(name: string): string {
     .replace(/[^A-Z]/g, '')
     .slice(0, 5) || 'OSP';
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const randomBytes = new Uint8Array(6);
+  crypto.getRandomValues(randomBytes);
   let suffix = '';
-  for (let i = 0; i < 4; i++) {
-    suffix += chars[Math.floor(Math.random() * chars.length)];
+  for (let i = 0; i < randomBytes.length; i++) {
+    suffix += chars[randomBytes[i] % chars.length];
   }
   return `${prefix}-${suffix}`;
 }
@@ -202,6 +204,11 @@ export function AdminInvitationsTab({
   const handleImportCsv = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > 1_048_576) {
+      setFeedback('Il file CSV supera il limite massimo di 1 MB.');
+      if (fileRef.current) fileRef.current.value = '';
+      return;
+    }
     setSaving(true);
     setFeedback('');
     try {
@@ -210,7 +217,8 @@ export function AdminInvitationsTab({
         .replace(/^\uFEFF/, '')
         .split(/\r?\n/)
         .map((l) => l.trim())
-        .filter(Boolean);
+        .filter(Boolean)
+        .slice(0, 501);
 
       let imported = 0;
       for (let i = 0; i < lines.length; i++) {

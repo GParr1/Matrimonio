@@ -2,21 +2,27 @@ import * as XLSX from 'xlsx';
 import { DIETARY_LABELS } from '../config/weddingConfig';
 import type { RsvpRecord, WeddingTable } from '../types/wedding';
 
+function sanitizeSpreadsheetCell(value: string | number): string | number {
+  if (typeof value === 'number') return value;
+  const str = String(value ?? '');
+  return /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+}
+
 function mapRows(guests: RsvpRecord[], tables: WeddingTable[]) {
   const tableNameById = new Map(tables.map((t) => [t.id, t.nome]));
 
   return guests.map((g) => ({
-    Nome: g.nome,
+    Nome: sanitizeSpreadsheetCell(g.nome),
     Partecipa: g.partecipa === 'si' ? 'Sì' : 'No',
     Partecipanti: g.partecipa === 'si' ? (g.numeroPartecipanti ?? 1) : 0,
     Bambini: g.partecipa === 'si' ? (g.bambini ?? 0) : 0,
-    Accompagnatori: g.accompagnatori || '',
+    Accompagnatori: sanitizeSpreadsheetCell(g.accompagnatori || ''),
     Menu: g.preferenzeAlimentari ? DIETARY_LABELS[g.preferenzeAlimentari] : 'Menu tradizionale',
-    Allergie: g.allergie || '',
-    Tavolo: g.tavoloId ? tableNameById.get(g.tavoloId) || '' : '',
-    Email: g.email || '',
-    Telefono: g.telefono || '',
-    Messaggio: g.messaggio || '',
+    Allergie: sanitizeSpreadsheetCell(g.allergie || ''),
+    Tavolo: sanitizeSpreadsheetCell(g.tavoloId ? tableNameById.get(g.tavoloId) || '' : ''),
+    Email: sanitizeSpreadsheetCell(g.email || ''),
+    Telefono: sanitizeSpreadsheetCell(g.telefono || ''),
+    Messaggio: sanitizeSpreadsheetCell(g.messaggio || ''),
     DataInvio: g.dataInvio ? new Date(g.dataInvio).toLocaleDateString('it-IT') : '',
   }));
 }
@@ -28,7 +34,7 @@ export function exportGuestsToCsv(guests: RsvpRecord[], tables: WeddingTable[]) 
 
   const escapeCsv = (val: string | number) => {
     const str = String(val ?? '');
-    if (/[",\n;]/.test(str)) {
+    if (/[",\n\r;]/.test(str)) {
       return `"${str.replace(/"/g, '""')}"`;
     }
     return str;
