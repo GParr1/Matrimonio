@@ -1,12 +1,19 @@
-import type { DietaryPreference, GalleryPhoto, VenueDetail, WeddingTable } from '../types/wedding';
+import type { DietaryPreference, GalleryPhoto, Invitation, VenueDetail, WeddingTable } from '../types/wedding';
+
+import heroWebp from '../assets/images/echi_hero_backdrop.webp';
+import ceremonyWebp from '../assets/images/echi_san_domenico.webp';
+import receptionWebp from '../assets/images/echi_tenuta_balzano.webp';
+import centerpieceWebp from '../assets/images/echi_centrotavola.webp';
+import tableauBannerWebp from '../assets/images/echi_tableau_banner.webp';
+import calabriaCoastWebp from '../assets/images/gallery_calabria_coast.webp';
 
 export const WEDDING_IMAGES = {
-  hero: '/src/assets/images/echi_hero_backdrop_1797882269318.jpg',
-  ceremony: '/src/assets/images/echi_san_domenico_1797882270080.jpg',
-  reception: '/src/assets/images/echi_tenuta_balzano_1797882268627.jpg',
-  centerpiece: '/src/assets/images/echi_centrotavola_1797882269863.jpg',
-  tableauBanner: '/src/assets/images/echi_tableau_banner_1797882271835.jpg',
-  calabriaCoast: '/src/assets/images/gallery_calabria_coast_1797876154327.jpg',
+  hero: heroWebp,
+  ceremony: ceremonyWebp,
+  reception: receptionWebp,
+  centerpiece: centerpieceWebp,
+  tableauBanner: tableauBannerWebp,
+  calabriaCoast: calabriaCoastWebp,
 } as const;
 
 export const WEDDING_CONFIG = {
@@ -94,7 +101,7 @@ export const WEDDING_CONFIG = {
   albumCondiviso: {
     titolo: 'Album Condiviso degli Invitati',
     descrizione:
-        'Caricate le vostre foto e i vostri video della giornata nel nostro album condiviso gratuito su Google Foto o Google Drive.',
+      'Caricate le vostre foto e i vostri video della giornata nel nostro album condiviso gratuito su Google Foto o Google Drive.',
     url: 'https://photos.app.goo.gl/m4Y4g7KG3eaeEtoJ9',
   },
   scadenzaRsvp: '31 Marzo 2027',
@@ -242,3 +249,21 @@ export const CURATED_GALLERY_PHOTOS: GalleryPhoto[] = [
     dataCaricamento: '2026-10-06T10:00:00.000Z',
   },
 ];
+
+// Invitato d'esempio utilizzabile subito nella popup codice invito
+// (se lo crei o modifichi in Admin -> Codici Invito con codice FAM-ROSSI27, Firestore ha la priorità)
+export const DEMO_INVITATION: Invitation = {
+  id: 'FAM-ROSSI27',
+  codice: 'FAM-ROSSI27',
+  nomeVisualizzato: 'Famiglia Rossi',
+  tipo: 'famiglia',
+  membri: 'Marco Rossi, Laura Bianchi e Sofia',
+  numeroOspitiStimati: 3,
+  haBnB: true,
+  bnbId: '',
+  messaggioBenvenuto:
+    'Carissimi Marco, Laura e Sofia, non vediamo l’ora di festeggiare insieme a voi il nostro giorno in Calabria tra Lamezia Terme e Maida!',
+  noteBnb: 'La notte del 9 maggio è offerta da noi; eventuali notti extra possono essere concordate direttamente con la struttura.',
+  confermato: false,
+  dataCreazione: '2026-12-01T10:00:00.000Z',
+};

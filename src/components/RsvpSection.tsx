@@ -1,8 +1,10 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { addDoc, collection } from 'firebase/firestore';
-import { CheckCircle2, AlertCircle } from 'lucide-react';
+import { CheckCircle2, AlertCircle, BedDouble } from 'lucide-react';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { DIETARY_LABELS, WEDDING_CONFIG } from '../config/weddingConfig';
+import { useInvite } from '../context/InviteContext';
 import type { AttendanceStatus, DietaryPreference, RsvpPayload } from '../types/wedding';
 
 const INITIAL_FORM = {
@@ -19,10 +21,24 @@ const INITIAL_FORM = {
 };
 
 export function RsvpSection() {
+  const { invitation } = useInvite();
   const [form, setForm] = useState(INITIAL_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+
+  useEffect(() => {
+    if (!invitation) return;
+    setForm((prev) => ({
+      ...prev,
+      nome: prev.nome || invitation.nomeVisualizzato,
+      accompagnatori: prev.accompagnatori || invitation.membri || '',
+      numeroPartecipanti:
+        prev.numeroPartecipanti === 1 && invitation.numeroOspitiStimati
+          ? invitation.numeroOspitiStimati
+          : prev.numeroPartecipanti,
+    }));
+  }, [invitation]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -49,6 +65,7 @@ export function RsvpSection() {
         allergie: form.partecipa === 'si' ? form.allergie.trim().slice(0, 400) : '',
         messaggio: form.messaggio.trim().slice(0, 1000),
         tavoloId: '',
+        codiceInvito: invitation?.codice || '',
         dataInvio: new Date().toISOString(),
       };
 
@@ -110,13 +127,24 @@ export function RsvpSection() {
                     ? `La conferma di ${form.nome} per il 9 maggio 2027 è stata registrata correttamente.`
                     : `Ci dispiace molto che non potrai esserci, ma porteremo il tuo pensiero con noi il 9 maggio.`}
                 </p>
-                <button
-                  type="button"
-                  onClick={resetForm}
-                  className="mt-8 px-6 py-2.5 bg-[#194B73] text-white text-sm font-semibold hover:bg-[#10324E] transition-colors cursor-pointer"
-                >
-                  Invia un’altra risposta
-                </button>
+                <div className="mt-8 flex flex-wrap justify-center gap-3">
+                  {form.partecipa === 'si' && invitation?.haBnB && (
+                    <Link
+                      to="/bnb"
+                      className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#2E4420] text-white text-sm font-semibold hover:bg-[#213217] transition-colors"
+                    >
+                      <BedDouble className="w-4 h-4" aria-hidden="true" />
+                      <span>Vedi info B&amp;B</span>
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    onClick={resetForm}
+                    className="px-6 py-2.5 bg-[#194B73] text-white text-sm font-semibold hover:bg-[#10324E] transition-colors cursor-pointer"
+                  >
+                    Invia un’altra risposta
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-6" noValidate>

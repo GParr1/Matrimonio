@@ -6,6 +6,10 @@ interface EditorialImageProps {
   className?: string;
   fallbackTitle?: string;
   loading?: 'eager' | 'lazy';
+  decoding?: 'sync' | 'async' | 'auto';
+  fetchPriority?: 'high' | 'low' | 'auto';
+  width?: number;
+  height?: number;
 }
 
 export function EditorialImage({
@@ -14,6 +18,10 @@ export function EditorialImage({
   className = 'w-full h-full object-cover',
   fallbackTitle,
   loading = 'lazy',
+  decoding = loading === 'eager' ? 'sync' : 'async',
+  fetchPriority = loading === 'eager' ? 'high' : 'auto',
+  width,
+  height,
 }: EditorialImageProps) {
   const [failed, setFailed] = useState(false);
 
@@ -50,6 +58,10 @@ export function EditorialImage({
       src={src}
       alt={alt}
       loading={loading}
+      decoding={decoding}
+      fetchPriority={fetchPriority}
+      width={width}
+      height={height}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={className}

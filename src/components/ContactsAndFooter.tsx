@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Mail, Phone } from 'lucide-react';
 import { WEDDING_CONFIG } from '../config/weddingConfig';
 import { OliveSprigMark } from './GreekOrnament';
+import { useInvite } from '../context/InviteContext';
 
 export function ContactsSection() {
   return (
@@ -69,6 +70,8 @@ export function ContactsSection() {
 }
 
 export function Footer() {
+  const { invitation, openModal } = useInvite();
+
   return (
     <footer className="bg-[#10324E] text-[#F8F2E4] py-14 px-6 border-t-4 border-[#C48F1A]">
       <div className="max-w-7xl mx-auto flex flex-col items-center text-center">
@@ -89,10 +92,22 @@ export function Footer() {
           <Link to="/" className="hover:text-[#F3D27A] transition-colors">Home</Link>
           <Link to="/matrimonio" className="hover:text-[#F3D27A] transition-colors">Matrimonio</Link>
           <Link to="/rsvp" className="hover:text-[#F3D27A] transition-colors">RSVP</Link>
+          {invitation?.haBnB && (
+            <Link to="/bnb" className="hover:text-[#F3D27A] transition-colors font-semibold text-[#F3D27A]">
+              B&amp;B
+            </Link>
+          )}
           <Link to="/tableau" className="hover:text-[#F3D27A] transition-colors">Tableau</Link>
           <Link to="/galleria" className="hover:text-[#F3D27A] transition-colors">Galleria</Link>
           <Link to="/regalo" className="hover:text-[#F3D27A] transition-colors">Regalo</Link>
           <Link to="/contatti" className="hover:text-[#F3D27A] transition-colors">Contatti</Link>
+          <button
+            type="button"
+            onClick={openModal}
+            className="hover:text-[#F3D27A] transition-colors cursor-pointer"
+          >
+            Codice invito
+          </button>
           <Link to="/admin" className="text-[#F3D27A] hover:text-white transition-colors font-semibold">
             Area Sposi
           </Link>

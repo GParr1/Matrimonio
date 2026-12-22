@@ -1,11 +1,13 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { MotionConfig } from 'framer-motion';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { InviteProvider } from './context/InviteContext';
+import { InviteCodeModal } from './components/InviteCodeModal';
 
 const HomePage = lazy(() => import('./pages/HomePage'));
 const WeddingPage = lazy(() => import('./pages/WeddingPage'));
 const RsvpPage = lazy(() => import('./pages/RsvpPage'));
+const BnbPage = lazy(() => import('./pages/BnbPage'));
 const TableauPage = lazy(() => import('./pages/TableauPage'));
 const GalleryPage = lazy(() => import('./pages/GalleryPage'));
 const GiftPage = lazy(() => import('./pages/GiftPage'));
@@ -15,8 +17,9 @@ const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 export default function App() {
   return (
     <ErrorBoundary>
-      <MotionConfig reducedMotion="user">
+      <InviteProvider>
         <BrowserRouter>
+          <InviteCodeModal />
           <Suspense
             fallback={
               <div className="min-h-screen bg-[#F8F2E4] flex items-center justify-center font-serif text-xl text-[#2E4420]">
@@ -28,6 +31,7 @@ export default function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/matrimonio" element={<WeddingPage />} />
               <Route path="/rsvp" element={<RsvpPage />} />
+              <Route path="/bnb" element={<BnbPage />} />
               <Route path="/tableau" element={<TableauPage />} />
               <Route path="/galleria" element={<GalleryPage />} />
               <Route path="/regalo" element={<GiftPage />} />
@@ -37,7 +41,7 @@ export default function App() {
             </Routes>
           </Suspense>
         </BrowserRouter>
-      </MotionConfig>
+      </InviteProvider>
     </ErrorBoundary>
   );
 }

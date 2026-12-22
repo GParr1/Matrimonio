@@ -43,12 +43,16 @@ service cloud.firestore {
       return !(field in data) || (data[field] is int && data[field] >= minVal && data[field] <= maxVal);
     }
 
+    function isOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
     // --- Validation Blueprints ---
     function isValidRsvp(data) {
       let allowedKeys = [
         'nome', 'email', 'telefono', 'partecipa', 'numeroPartecipanti',
         'accompagnatori', 'bambini', 'preferenzeAlimentari', 'allergie',
-        'messaggio', 'tavoloId', 'dataInvio'
+        'messaggio', 'tavoloId', 'codiceInvito', 'dataInvio'
       ];
       return data.keys().hasAll(['nome', 'partecipa', 'dataInvio'])
         && data.keys().hasOnly(allowedKeys)
@@ -65,7 +69,53 @@ service cloud.firestore {
         ])
         && isOptionalString(data, 'allergie', 400)
         && isOptionalString(data, 'messaggio', 1000)
-        && isOptionalString(data, 'tavoloId', 128);
+        && isOptionalString(data, 'tavoloId', 128)
+        && isOptionalString(data, 'codiceInvito', 64);
+    }
+
+    function isValidInvitation(data, code) {
+      let allowedKeys = [
+        'codice', 'nomeVisualizzato', 'tipo', 'membri', 'numeroOspitiStimati',
+        'haBnB', 'bnbId', 'messaggioBenvenuto', 'noteBnb', 'confermato', 'dataCreazione'
+      ];
+      return data.keys().hasAll(['codice', 'nomeVisualizzato', 'tipo', 'haBnB', 'dataCreazione'])
+        && data.keys().hasOnly(allowedKeys)
+        && data.codice is string && data.codice == code
+        && data.codice.size() >= 3 && data.codice.size() <= 64
+        && data.codice.matches('^[A-Z0-9_\\-]+$')
+        && data.nomeVisualizzato is string && data.nomeVisualizzato.size() >= 2 && data.nomeVisualizzato.size() <= 140
+        && data.tipo in ['singolo', 'coppia', 'famiglia']
+        && isOptionalString(data, 'membri', 400)
+        && isOptionalIntRange(data, 'numeroOspitiStimati', 1, 20)
+        && data.haBnB is bool
+        && isOptionalString(data, 'bnbId', 128)
+        && isOptionalString(data, 'messaggioBenvenuto', 500)
+        && isOptionalString(data, 'noteBnb', 400)
+        && isOptionalBool(data, 'confermato')
+        && data.dataCreazione is string && data.dataCreazione.size() > 0 && data.dataCreazione.size() <= 64;
+    }
+
+    function isValidBnb(data) {
+      let allowedKeys = [
+        'nome', 'indirizzo', 'citta', 'telefono', 'checkIn', 'checkOut',
+        'capienzaCamere', 'mapsUrl', 'note', 'dataCreazione'
+      ];
+      return data.keys().hasAll(['nome', 'indirizzo', 'citta', 'dataCreazione'])
+        && data.keys().hasOnly(allowedKeys)
+        && data.nome is string && data.nome.size() >= 2 && data.nome.size() <= 140
+        && data.indirizzo is string && data.indirizzo.size() >= 2 && data.indirizzo.size() <= 220
+        && data.citta is string && data.citta.size() >= 2 && data.citta.size() <= 100
+        && isOptionalString(data, 'telefono', 40)
+        && isOptionalString(data, 'checkIn', 80)
+        && isOptionalString(data, 'checkOut', 80)
+        && isOptionalIntRange(data, 'capienzaCamere', 1, 100)
+        && (
+          !('mapsUrl' in data)
+          || data.mapsUrl == ''
+          || (data.mapsUrl is string && data.mapsUrl.size() <= 512 && data.mapsUrl.matches('^https://.*'))
+        )
+        && isOptionalString(data, 'note', 500)
+        && data.dataCreazione is string && data.dataCreazione.size() > 0 && data.dataCreazione.size() <= 64;
     }
 
     function isValidTable(data) {
@@ -110,6 +160,30 @@ service cloud.firestore {
         && isValidRsvp(incoming())
         && incoming().dataInvio == existing().dataInvio;
       allow delete: if isValidId(rsvpId) && isAdmin();
+    }
+
+    // --- Invitations Collection (Single-doc lookup by exact code only; NO public list) ---
+    match /invitations/{code} {
+      allow get: if isValidId(code) && code.matches('^[A-Z0-9_\\-]+$');
+      allow list: if isAdmin();
+      allow create: if isValidId(code) && isAdmin() && isValidInvitation(incoming(), code);
+      allow update: if isValidId(code)
+        && isAdmin()
+        && isValidInvitation(incoming(), code)
+        && incoming().dataCreazione == existing().dataCreazione;
+      allow delete: if isValidId(code) && isAdmin();
+    }
+
+    // --- B&B Structures (Single-doc read for assigned guests only; NO public list) ---
+    match /bnbs/{bnbId} {
+      allow get: if isValidId(bnbId);
+      allow list: if isAdmin();
+      allow create: if isValidId(bnbId) && isAdmin() && isValidBnb(incoming());
+      allow update: if isValidId(bnbId)
+        && isAdmin()
+        && isValidBnb(incoming())
+        && incoming().dataCreazione == existing().dataCreazione;
+      allow delete: if isValidId(bnbId) && isAdmin();
     }
 
     // --- Tableau Mariage Tables (Public read without PII) ---

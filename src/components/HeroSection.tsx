@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { WEDDING_CONFIG, WEDDING_IMAGES } from '../config/weddingConfig';
 import { EditorialImage } from './EditorialImage';
 
@@ -49,12 +48,16 @@ export function HeroSection() {
       id="home"
       className="relative min-h-[100svh] flex flex-col justify-end overflow-hidden bg-[#10324E]"
     >
-      {/* Background Photography */}
+      {/* Background Photography (LCP element: high priority, WebP, explicit dimensions) */}
       <div className="absolute inset-0">
         <EditorialImage
           src={WEDDING_IMAGES.hero}
           alt="Colonne doriche della Magna Grecia affacciate sul mare Ionio in Calabria al tramonto"
           loading="eager"
+          decoding="sync"
+          fetchPriority="high"
+          width={1376}
+          height={768}
           className="w-full h-full object-cover object-center"
           fallbackTitle="Magna Grecia · Calabria"
         />
@@ -64,14 +67,9 @@ export function HeroSection() {
         />
       </div>
 
-      {/* Main Content */}
+      {/* Main Content (no vertical JS motion -> zero CLS & zero forced reflow) */}
       <div className="relative z-10 max-w-7xl w-full mx-auto px-6 pt-28 pb-12 md:pb-14 text-[#F8F2E4]">
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="max-w-3xl"
-        >
+        <div className="max-w-3xl hero-fade">
           <p className="font-classical text-xs sm:text-sm font-medium tracking-[0.26em] uppercase text-[#F3D27A] mb-3">
             {WEDDING_CONFIG.tema} · {WEDDING_CONFIG.dataTesto}
           </p>
@@ -104,15 +102,10 @@ export function HeroSection() {
               Conferma la presenza
             </Link>
           </div>
-        </motion.div>
+        </div>
 
         {/* Rich Blu Ceramica Countdown Strip */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-12 md:mt-14 pt-6 border-t-2 border-[#C48F1A] flex flex-col sm:flex-row sm:items-end justify-between gap-6"
-        >
+        <div className="mt-12 md:mt-14 pt-6 border-t-2 border-[#C48F1A] flex flex-col sm:flex-row sm:items-end justify-between gap-6 hero-fade">
           <div className="grid grid-cols-4 gap-6 sm:gap-10 max-w-md">
             {countdownItems.map((item) => (
               <div key={item.label}>
@@ -129,7 +122,7 @@ export function HeroSection() {
           <p className="text-xs sm:text-sm text-[#F8F2E4] max-w-sm leading-relaxed sm:text-right">
             {WEDDING_CONFIG.sottotitoloHero}
           </p>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

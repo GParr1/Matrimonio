@@ -34,14 +34,23 @@ import {
   OperationType,
 } from '../lib/firebase';
 import { DIETARY_LABELS, WEDDING_CONFIG } from '../config/weddingConfig';
-import type { GalleryPhoto, RsvpPayload, RsvpRecord, WeddingTable } from '../types/wedding';
+import type {
+  BnbStructure,
+  GalleryPhoto,
+  Invitation,
+  RsvpPayload,
+  RsvpRecord,
+  WeddingTable,
+} from '../types/wedding';
 import AdminLogin from '../components/Admin/AdminLogin';
 import { AdminGuestModal } from '../components/Admin/AdminGuestModal';
 import { AdminTablesTab } from '../components/Admin/AdminTablesTab';
 import { AdminGalleryTab } from '../components/Admin/AdminGalleryTab';
+import { AdminInvitationsTab } from '../components/Admin/AdminInvitationsTab';
+import { AdminBnbsTab } from '../components/Admin/AdminBnbsTab';
 import { exportGuestsToCsv, exportGuestsToExcel } from '../utils/exportGuests';
 
-type AdminTab = 'invitati' | 'tavoli' | 'galleria';
+type AdminTab = 'invitati' | 'codici' | 'bnb' | 'tavoli' | 'galleria';
 type GuestFilter = 'tutti' | 'si' | 'no' | 'allergie' | 'senza_tavolo';
 
 export default function AdminDashboard() {
@@ -53,6 +62,8 @@ export default function AdminDashboard() {
   const [guests, setGuests] = useState<RsvpRecord[]>([]);
   const [tables, setTables] = useState<WeddingTable[]>([]);
   const [photos, setPhotos] = useState<GalleryPhoto[]>([]);
+  const [invitations, setInvitations] = useState<Invitation[]>([]);
+  const [bnbs, setBnbs] = useState<BnbStructure[]>([]);
   const [loadingData, setLoadingData] = useState(false);
   const [dataError, setDataError] = useState('');
 
@@ -98,10 +109,12 @@ export default function AdminDashboard() {
     setLoadingData(true);
     setDataError('');
 
-    const [rsvpRes, tableRes, photoRes] = await Promise.allSettled([
+    const [rsvpRes, tableRes, photoRes, invRes, bnbRes] = await Promise.allSettled([
       getDocs(query(collection(db, 'rsvps'), orderBy('dataInvio', 'desc'), limit(500))),
       getDocs(query(collection(db, 'tables'), orderBy('ordine', 'asc'), limit(100))),
       getDocs(query(collection(db, 'gallery'), orderBy('dataCaricamento', 'desc'), limit(200))),
+      getDocs(query(collection(db, 'invitations'), orderBy('nomeVisualizzato', 'asc'), limit(500))),
+      getDocs(query(collection(db, 'bnbs'), orderBy('nome', 'asc'), limit(100))),
     ]);
 
     const errors: string[] = [];
@@ -143,6 +156,32 @@ export default function AdminDashboard() {
       const code = (photoRes.reason as { code?: string })?.code || 'errore';
       errors.push(`gallery (${code})`);
       console.error('Errore lettura gallery:', photoRes.reason);
+    }
+
+    if (invRes.status === 'fulfilled') {
+      setInvitations(
+        invRes.value.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<Invitation, 'id'>),
+        }))
+      );
+    } else {
+      const code = (invRes.reason as { code?: string })?.code || 'errore';
+      errors.push(`invitations (${code})`);
+      console.error('Errore lettura invitations:', invRes.reason);
+    }
+
+    if (bnbRes.status === 'fulfilled') {
+      setBnbs(
+        bnbRes.value.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<BnbStructure, 'id'>),
+        }))
+      );
+    } else {
+      const code = (bnbRes.reason as { code?: string })?.code || 'errore';
+      errors.push(`bnbs (${code})`);
+      console.error('Errore lettura bnbs:', bnbRes.reason);
     }
 
     if (errors.length > 0) {
@@ -394,8 +433,10 @@ export default function AdminDashboard() {
           <div className="flex flex-wrap items-center gap-1.5" role="tablist">
             {(
               [
-                { id: 'invitati', label: `Invitati (${guests.length})` },
-                { id: 'tavoli', label: `Tavoli & Tableau (${tables.length})` },
+                { id: 'invitati', label: `RSVP (${guests.length})` },
+                { id: 'codici', label: `Codici Invito (${invitations.length})` },
+                { id: 'bnb', label: `B&B (${bnbs.length})` },
+                { id: 'tavoli', label: `Tavoli (${tables.length})` },
                 {
                   id: 'galleria',
                   label:
@@ -629,6 +670,14 @@ export default function AdminDashboard() {
               </table>
             </div>
           </div>
+        ) : activeTab === 'codici' ? (
+          <AdminInvitationsTab
+            invitations={invitations}
+            bnbs={bnbs}
+            onRefresh={loadAllData}
+          />
+        ) : activeTab === 'bnb' ? (
+          <AdminBnbsTab bnbs={bnbs} invitations={invitations} onRefresh={loadAllData} />
         ) : activeTab === 'tavoli' ? (
           <AdminTablesTab tables={tables} guests={guests} onRefresh={loadAllData} />
         ) : (

@@ -10,6 +10,8 @@ export type DietaryPreference =
 
 export type PhotoCategory = 'sposi' | 'luoghi' | 'invitati' | 'dettagli';
 
+export type InvitationType = 'singolo' | 'coppia' | 'famiglia';
+
 export interface RsvpRecord {
   id: string;
   nome: string;
@@ -23,6 +25,7 @@ export interface RsvpRecord {
   allergie?: string;
   messaggio?: string;
   tavoloId?: string;
+  codiceInvito?: string;
   dataInvio: string;
 }
 
@@ -38,7 +41,37 @@ export interface RsvpPayload {
   allergie?: string;
   messaggio?: string;
   tavoloId?: string;
+  codiceInvito?: string;
   dataInvio: string;
+}
+
+export interface Invitation {
+  id: string; // corrisponde al codice univoco maiuscolo, es. FAM-ROSSI27
+  codice: string;
+  nomeVisualizzato: string;
+  tipo: InvitationType;
+  membri?: string;
+  numeroOspitiStimati?: number;
+  haBnB: boolean;
+  bnbId?: string;
+  messaggioBenvenuto?: string;
+  noteBnb?: string;
+  confermato?: boolean;
+  dataCreazione: string;
+}
+
+export interface BnbStructure {
+  id: string;
+  nome: string;
+  indirizzo: string;
+  citta: string;
+  telefono?: string;
+  checkIn?: string;
+  checkOut?: string;
+  capienzaCamere?: number;
+  mapsUrl?: string;
+  note?: string;
+  dataCreazione: string;
 }
 
 export interface WeddingTable {

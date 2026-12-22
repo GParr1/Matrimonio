@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { KeyRound, Menu, X } from 'lucide-react';
 import { WEDDING_CONFIG } from '../config/weddingConfig';
+import { useInvite } from '../context/InviteContext';
 
-const NAV_LINKS = [
+const BASE_NAV_LINKS = [
   { label: 'Matrimonio', to: '/matrimonio' },
   { label: 'Tableau', to: '/tableau' },
   { label: 'Galleria', to: '/galleria' },
@@ -18,16 +19,32 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
+  const { invitation, openModal } = useInvite();
+
+  const navLinks = invitation?.haBnB
+    ? [...BASE_NAV_LINKS, { label: 'B&B', to: '/bnb' }]
+    : [...BASE_NAV_LINKS];
 
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 48);
-    onScroll();
+    let rafId = 0;
+    const updateScrolled = () => {
+      rafId = 0;
+      setScrolled(window.scrollY > 48);
+    };
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updateScrolled);
+    };
+    rafId = window.requestAnimationFrame(updateScrolled);
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   const useSolidSurface = !overlayOnTop || scrolled || menuOpen;
@@ -40,7 +57,7 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
           : 'bg-gradient-to-b from-[#10324E]/85 to-transparent text-[#F8F2E4]'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6 h-16 md:h-20 flex items-center justify-between gap-8">
+      <div className="max-w-7xl mx-auto px-6 h-16 md:h-20 flex items-center justify-between gap-6">
         {/* Zone 1: Wordmark in Oro & Agrumi */}
         <Link
           to="/"
@@ -49,9 +66,9 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
           {WEDDING_CONFIG.titoloCoppia}
         </Link>
 
-        {/* Zone 2: Clean single-line text links */}
+        {/* Zone 2: Clean single-line text links (B&B appears only for eligible invitees) */}
         <nav aria-label="Navigazione principale" className="hidden lg:flex items-center gap-7">
-          {NAV_LINKS.map((link) => (
+          {navLinks.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
@@ -68,8 +85,20 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
           ))}
         </nav>
 
-        {/* Zone 3: Single Primary Action in Rosso Peperoncino */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Zone 3: Invite code button + Primary RSVP CTA */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={openModal}
+            aria-label={invitation ? `Invito attivo: ${invitation.nomeVisualizzato}` : 'Inserisci codice invito'}
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium whitespace-nowrap shrink-0 text-[#F3D27A] hover:text-white transition-colors cursor-pointer"
+          >
+            <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="max-w-[120px] truncate">
+              {invitation ? invitation.nomeVisualizzato : 'Codice'}
+            </span>
+          </button>
+
           <Link
             to="/rsvp"
             className="hidden sm:inline-flex items-center px-5 py-2 text-xs font-semibold tracking-wider uppercase whitespace-nowrap shrink-0 bg-[#9E2118] text-[#F8F2E4] border border-[#E8C15A]/60 hover:bg-[#7A1811] transition-colors"
@@ -106,7 +135,7 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
             >
               Home
             </NavLink>
-            {NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
@@ -129,7 +158,18 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
             >
               Contatti
             </NavLink>
-            <div className="pt-4">
+            <div className="pt-4 flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  openModal();
+                }}
+                className="w-full py-2.5 border border-[#F3D27A]/60 text-[#F3D27A] text-xs font-semibold tracking-wider uppercase cursor-pointer inline-flex items-center justify-center gap-2"
+              >
+                <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{invitation ? invitation.nomeVisualizzato : 'Inserisci codice invito'}</span>
+              </button>
               <Link
                 to="/rsvp"
                 className="block w-full text-center py-3 bg-[#9E2118] text-white text-sm font-semibold tracking-wider uppercase hover:bg-[#7A1811] transition-colors"

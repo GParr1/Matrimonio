@@ -55,7 +55,6 @@ export default function HomePage() {
             <p className="text-[15px] leading-[1.85] text-[#F8F2E4]/95 max-w-xl">
               I colori delle ceramiche dipinte a mano, il profumo dei limoni, del bergamotto e della zagara bianca, la forza dei rami d’ulivo e il tocco vivo del peperoncino calabrese: questo è il filo che unisce la cerimonia alla <strong className="text-[#F3D27A]">Chiesa di San Domenico</strong> a Lamezia Terme e la festa tra gli ulivi di <strong className="text-[#F3D27A]">Tenuta Balzano</strong> a Maida.
             </p>
-
           </div>
 
           <figure className="lg:col-span-5">

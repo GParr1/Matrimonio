@@ -1,5 +1,4 @@
 import { ExternalLink, MapPin, Clock } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { WEDDING_CONFIG } from '../config/weddingConfig';
 import { EditorialImage } from './EditorialImage';
 
@@ -33,12 +32,8 @@ export function WeddingDetailsSection() {
               : 'bg-[#2E4420] hover:bg-[#213217]';
 
             return (
-              <motion.article
+              <article
                 key={luogo.momento}
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.55, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
                 className="flex flex-col bg-[#FCF9F1] border-2 border-[#C48F1A] overflow-hidden"
               >
                 <div className={`${headerBg} text-[#F8F2E4] px-6 py-4 flex items-center justify-between gap-3`}>
@@ -89,7 +84,7 @@ export function WeddingDetailsSection() {
                     </a>
                   </div>
                 </div>
-              </motion.article>
+              </article>
             );
           })}
         </div>

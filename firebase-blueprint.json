@@ -59,6 +59,11 @@
           "maxLength": 128,
           "description": "ID del tavolo assegnato dagli amministratori"
         },
+        "codiceInvito": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Codice invito univoco collegato opzionalmente alla risposta"
+        },
         "dataInvio": {
           "type": "string",
           "maxLength": 64,
@@ -66,6 +71,108 @@
         }
       },
       "required": ["nome", "partecipa", "dataInvio"]
+    },
+    "Invitation": {
+      "title": "Invitation",
+      "description": "Invito personale o familiare identificato da codice univoco (senza PII sensibili).",
+      "type": "object",
+      "properties": {
+        "codice": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[A-Z0-9_-]+$"
+        },
+        "nomeVisualizzato": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "tipo": {
+          "type": "string",
+          "enum": ["singolo", "coppia", "famiglia"]
+        },
+        "membri": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "numeroOspitiStimati": {
+          "type": "integer"
+        },
+        "haBnB": {
+          "type": "boolean"
+        },
+        "bnbId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "messaggioBenvenuto": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "noteBnb": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "confermato": {
+          "type": "boolean"
+        },
+        "dataCreazione": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": ["codice", "nomeVisualizzato", "tipo", "haBnB", "dataCreazione"]
+    },
+    "BnbStructure": {
+      "title": "BnbStructure",
+      "description": "Struttura ricettiva B&B per la notte del matrimonio (9-10 maggio 2027).",
+      "type": "object",
+      "properties": {
+        "nome": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "indirizzo": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 220
+        },
+        "citta": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "telefono": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "checkIn": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "checkOut": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "capienzaCamere": {
+          "type": "integer"
+        },
+        "mapsUrl": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "dataCreazione": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": ["nome", "indirizzo", "citta", "dataCreazione"]
     },
     "WeddingTable": {
       "title": "WeddingTable",
@@ -166,6 +273,14 @@
     "/rsvps/{rsvpId}": {
       "schema": { "$ref": "#/entities/Rsvp" },
       "description": "Conferme RSVP degli invitati. Scrittura pubblica validata, lettura/modifica/eliminazione solo admin."
+    },
+    "/invitations/{code}": {
+      "schema": { "$ref": "#/entities/Invitation" },
+      "description": "Codici invito univoci. Lettura singola per codice esatto (no list pubblico), gestione completa solo admin."
+    },
+    "/bnbs/{bnbId}": {
+      "schema": { "$ref": "#/entities/BnbStructure" },
+      "description": "Strutture B&B per la notte del matrimonio. Lettura singola per ID assegnato (no list pubblico), gestione completa solo admin."
     },
     "/tables/{tableId}": {
       "schema": { "$ref": "#/entities/WeddingTable" },
