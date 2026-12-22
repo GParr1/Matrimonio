@@ -65,7 +65,7 @@ jobs:
           node-version: 22
 
       - name: Installa dipendenze
-        run: npm install --legacy-peer-deps
+        run: npm install --include=optional
 
 #      - name: Controllo tipi TypeScript
 #        run: npm run lint
