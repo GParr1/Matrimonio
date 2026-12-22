@@ -92,9 +92,26 @@
           "type": "string",
           "enum": ["singolo", "coppia", "famiglia"]
         },
+        "telefono": {
+          "type": "string",
+          "maxLength": 40
+        },
         "membri": {
           "type": "string",
           "maxLength": 400
+        },
+        "adulti": {
+          "type": "integer"
+        },
+        "bambini": {
+          "type": "integer"
+        },
+        "bomboniere": {
+          "type": "integer"
+        },
+        "confermaProvvisoria": {
+          "type": "string",
+          "enum": ["si", "no", "in_attesa"]
         },
         "numeroOspitiStimati": {
           "type": "integer"
@@ -105,6 +122,10 @@
         "bnbId": {
           "type": "string",
           "maxLength": 128
+        },
+        "nomeBnbRichiesto": {
+          "type": "string",
+          "maxLength": 140
         },
         "messaggioBenvenuto": {
           "type": "string",

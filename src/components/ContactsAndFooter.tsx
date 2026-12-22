@@ -29,7 +29,7 @@ export function ContactsSection() {
             {WEDDING_CONFIG.contatti.map((contatto, idx) => (
               <div
                 key={contatto.nome}
-                className="bg-[#FCF9F1] border border-[#CDB88E] overflow-hidden flex flex-col text-center"
+                className="bg-[#FCF9F1] border border-[#CDB88E] rounded-3xl shadow-sm overflow-hidden flex flex-col text-center"
               >
                 <div
                   className={`py-4 px-6 text-[#F8F2E4] ${

@@ -35,7 +35,7 @@ export function GiftSection() {
 
       <div className="py-16 md:py-24 px-6">
         <div className="max-w-3xl mx-auto">
-          <div className="bg-[#10324E] text-[#F8F2E4] border-2 border-[#C48F1A] p-7 sm:p-11">
+          <div className="bg-[#10324E] text-[#F8F2E4] border-2 border-[#C48F1A] rounded-3xl shadow-sm p-7 sm:p-11">
             <p className="font-classical text-[11px] tracking-[0.24em] uppercase text-[#F3D27A] mb-6 text-center">
               Coordinate Bancarie · Viaggio di Nozze
             </p>
@@ -67,7 +67,7 @@ export function GiftSection() {
                   <button
                     type="button"
                     onClick={handleCopyIban}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#C48F1A] text-[#10324E] text-xs font-bold uppercase tracking-wider hover:bg-[#F3D27A] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#C48F1A] text-[#10324E] text-xs font-bold uppercase tracking-wider hover:bg-[#F3D27A] transition-colors cursor-pointer"
                   >
                     {copied ? (
                       <>

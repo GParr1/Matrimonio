@@ -48,9 +48,10 @@ import { AdminTablesTab } from '../components/Admin/AdminTablesTab';
 import { AdminGalleryTab } from '../components/Admin/AdminGalleryTab';
 import { AdminInvitationsTab } from '../components/Admin/AdminInvitationsTab';
 import { AdminBnbsTab } from '../components/Admin/AdminBnbsTab';
+import { AdminAnalyticsTab } from '../components/Admin/AdminAnalyticsTab';
 import { exportGuestsToCsv, exportGuestsToExcel } from '../utils/exportGuests';
 
-type AdminTab = 'invitati' | 'codici' | 'bnb' | 'tavoli' | 'galleria';
+type AdminTab = 'invitati' | 'codici' | 'grafici' | 'bnb' | 'tavoli' | 'galleria';
 type GuestFilter = 'tutti' | 'si' | 'no' | 'allergie' | 'senza_tavolo';
 
 export default function AdminDashboard() {
@@ -239,6 +240,7 @@ export default function AdminDashboard() {
         allergie: guest.allergie || '',
         messaggio: guest.messaggio || '',
         tavoloId: tableId,
+        codiceInvito: guest.codiceInvito || '',
         dataInvio: guest.dataInvio,
       });
       await loadAllData();
@@ -299,6 +301,11 @@ export default function AdminDashboard() {
     [photos]
   );
 
+  const unassignedBnbCount = useMemo(
+    () => invitations.filter((i) => i.haBnB && !i.bnbId?.trim()).length,
+    [invitations]
+  );
+
   if (!authReady) {
     return (
       <div className="min-h-screen bg-[#F8F2E4] flex items-center justify-center font-serif text-xl text-[#2E4420]">
@@ -314,7 +321,7 @@ export default function AdminDashboard() {
   if (!isAuthorized) {
     return (
       <div className="min-h-screen bg-[#F8F2E4] flex items-center justify-center px-6">
-        <div className="max-w-md w-full bg-white border border-[#CDB88E] p-8 text-center">
+        <div className="max-w-md w-full bg-white border border-[#CDB88E] rounded-3xl shadow-sm p-8 text-center">
           <h1 className="font-serif text-3xl text-[#1F1B14]">Accesso non autorizzato</h1>
           <p className="mt-3 text-sm text-[#4E4536] leading-relaxed">
             L’account <strong>{user.email}</strong> non è abilitato alla gestione della dashboard sposi.
@@ -323,13 +330,13 @@ export default function AdminDashboard() {
             <button
               type="button"
               onClick={() => signOut(auth)}
-              className="px-5 py-2.5 bg-[#1F1B14] text-white text-sm font-medium cursor-pointer"
+              className="px-5 py-2.5 rounded-full bg-[#1F1B14] text-white text-sm font-medium cursor-pointer"
             >
               Esci
             </button>
             <Link
               to="/"
-              className="px-5 py-2.5 border border-[#CDB88E] text-sm text-[#1F1B14]"
+              className="px-5 py-2.5 rounded-full border border-[#CDB88E] text-sm text-[#1F1B14]"
             >
               Torna al sito
             </Link>
@@ -365,7 +372,7 @@ export default function AdminDashboard() {
             <button
               type="button"
               onClick={() => signOut(auth)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#9E2118] text-white text-xs font-semibold hover:bg-[#7A1811] whitespace-nowrap cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#9E2118] text-white text-xs font-semibold hover:bg-[#7A1811] whitespace-nowrap cursor-pointer transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Esci</span>
@@ -378,7 +385,7 @@ export default function AdminDashboard() {
         {dataError && (
           <div
             role="alert"
-            className="mb-6 p-4 bg-[#F9EBE8] border-2 border-[#9E2118] text-[#9E2118] text-sm font-medium"
+            className="mb-6 p-4 rounded-2xl bg-[#F9EBE8] border-2 border-[#9E2118] text-[#9E2118] text-sm font-medium"
           >
             {dataError}
           </div>
@@ -386,7 +393,7 @@ export default function AdminDashboard() {
 
         {/* KPI Ribbon (color-blocked Echi di Magna Grecia palette) */}
         <section aria-label="Statistiche di partecipazione" className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
-          <div className="bg-[#194B73] text-white p-5 border-b-4 border-[#C48F1A]">
+          <div className="bg-[#194B73] text-white p-5 rounded-2xl shadow-sm border-b-4 border-[#C48F1A]">
             <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#F3D27A]">
               Risposte
             </p>
@@ -394,7 +401,7 @@ export default function AdminDashboard() {
               {stats.risposte}
             </p>
           </div>
-          <div className="bg-[#2E4420] text-white p-5 border-b-4 border-[#C48F1A]">
+          <div className="bg-[#2E4420] text-white p-5 rounded-2xl shadow-sm border-b-4 border-[#C48F1A]">
             <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#F3D27A]">
               Partecipanti
             </p>
@@ -402,7 +409,7 @@ export default function AdminDashboard() {
               {stats.persone}
             </p>
           </div>
-          <div className="bg-[#10324E] text-white p-5 border-b-4 border-[#C48F1A]">
+          <div className="bg-[#10324E] text-white p-5 rounded-2xl shadow-sm border-b-4 border-[#C48F1A]">
             <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#F3D27A]">
               Bambini
             </p>
@@ -410,7 +417,7 @@ export default function AdminDashboard() {
               {stats.bambini}
             </p>
           </div>
-          <div className="bg-[#C48F1A] text-[#10324E] p-5 border-b-4 border-[#10324E]">
+          <div className="bg-[#C48F1A] text-[#10324E] p-5 rounded-2xl shadow-sm border-b-4 border-[#10324E]">
             <p className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#10324E]">
               Esigenze menu
             </p>
@@ -418,7 +425,7 @@ export default function AdminDashboard() {
               {stats.allergie}
             </p>
           </div>
-          <div className="bg-[#9E2118] text-white p-5 border-b-4 border-[#C48F1A] col-span-2 md:col-span-1">
+          <div className="bg-[#9E2118] text-white p-5 rounded-2xl shadow-sm border-b-4 border-[#C48F1A] col-span-2 md:col-span-1">
             <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#F3D27A]">
               Assenti
             </p>
@@ -433,9 +440,16 @@ export default function AdminDashboard() {
           <div className="flex flex-wrap items-center gap-1.5" role="tablist">
             {(
               [
-                { id: 'invitati', label: `RSVP (${guests.length})` },
-                { id: 'codici', label: `Codici Invito (${invitations.length})` },
-                { id: 'bnb', label: `B&B (${bnbs.length})` },
+                { id: 'invitati', label: `Conferme Invitati (${guests.length})` },
+                { id: 'codici', label: `Conferme Parziali (${invitations.length})` },
+                { id: 'grafici', label: 'Grafici' },
+                {
+                  id: 'bnb',
+                  label:
+                    unassignedBnbCount > 0
+                      ? `B&B (${bnbs.length} · ${unassignedBnbCount} da ass.)`
+                      : `B&B (${bnbs.length})`,
+                },
                 { id: 'tavoli', label: `Tavoli (${tables.length})` },
                 {
                   id: 'galleria',
@@ -452,7 +466,7 @@ export default function AdminDashboard() {
                 role="tab"
                 aria-selected={activeTab === tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-4 py-2 text-xs font-semibold tracking-wider uppercase whitespace-nowrap cursor-pointer border transition-colors ${
+                className={`px-4 py-2 rounded-full text-xs font-semibold tracking-wider uppercase whitespace-nowrap cursor-pointer border transition-colors ${
                   activeTab === tab.id
                     ? 'bg-[#194B73] border-[#194B73] text-white'
                     : 'bg-[#FCF9F1] border-[#CDB88E] text-[#10324E] hover:bg-[#EAF0F5] hover:border-[#194B73]'
@@ -469,7 +483,7 @@ export default function AdminDashboard() {
                 type="button"
                 onClick={() => exportGuestsToCsv(guests, tables)}
                 disabled={guests.length === 0}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-[#CDB88E] bg-white text-xs font-medium text-[#1F1B14] hover:border-[#C48F1A] disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#CDB88E] bg-white text-xs font-medium text-[#1F1B14] hover:border-[#C48F1A] disabled:opacity-50 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Esporta CSV</span>
@@ -478,7 +492,7 @@ export default function AdminDashboard() {
                 type="button"
                 onClick={() => exportGuestsToExcel(guests, tables)}
                 disabled={guests.length === 0 && tables.length === 0}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-[#CDB88E] bg-white text-xs font-medium text-[#1F1B14] hover:border-[#194B73] disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#CDB88E] bg-white text-xs font-medium text-[#1F1B14] hover:border-[#194B73] disabled:opacity-50 cursor-pointer"
               >
                 <FileSpreadsheet className="w-3.5 h-3.5 text-[#2E4420]" aria-hidden="true" />
                 <span>Esporta Excel</span>
@@ -489,7 +503,7 @@ export default function AdminDashboard() {
                   setEditingGuest(null);
                   setModalOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#2E4420] text-white text-xs font-semibold tracking-wider uppercase hover:bg-[#213217] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#2E4420] text-white text-xs font-semibold tracking-wider uppercase hover:bg-[#213217] cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Aggiungi invitato</span>
@@ -517,7 +531,7 @@ export default function AdminDashboard() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Cerca nome, accompagnatore, allergia o email..."
-                  className="w-full pl-9 pr-3.5 py-2 bg-white border border-[#CDB88E] text-sm focus:border-[#2E4420] focus:outline-none"
+                  className="w-full pl-9 pr-3.5 py-2 rounded-full bg-white border border-[#CDB88E] text-sm focus:border-[#2E4420] focus:outline-none"
                 />
               </div>
 
@@ -535,7 +549,7 @@ export default function AdminDashboard() {
                     key={f.id}
                     type="button"
                     onClick={() => setFilter(f.id)}
-                    className={`px-3 py-1.5 text-xs font-medium border cursor-pointer transition-colors ${
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium border cursor-pointer transition-colors ${
                       filter === f.id
                         ? 'bg-[#EFE5CE] border-[#C48F1A] text-[#1F1B14]'
                         : 'bg-white border-[#CDB88E] text-[#4E4536] hover:text-[#1F1B14]'
@@ -548,7 +562,7 @@ export default function AdminDashboard() {
             </div>
 
             {/* Guest Data Table */}
-            <div className="bg-white border-2 border-[#194B73]/30 overflow-x-auto">
+            <div className="bg-white border-2 border-[#194B73]/30 rounded-2xl shadow-sm overflow-x-auto">
               <table className="w-full text-left border-collapse min-w-[820px]">
                 <thead>
                   <tr className="bg-[#194B73] border-b-2 border-[#C48F1A] text-[11px] font-semibold tracking-[0.14em] uppercase text-[#F3D27A]">
@@ -572,6 +586,23 @@ export default function AdminDashboard() {
                       <tr key={g.id} className="hover:bg-[#F8F2E4] transition-colors">
                         <td className="px-4 py-3.5 align-top">
                           <div className="font-medium text-[#1F1B14]">{g.nome}</div>
+                          {(g.codiceInvito || g.telefono) && (
+                            <div className="flex flex-wrap items-center gap-2 mt-0.5 text-[11px]">
+                              {g.codiceInvito && (
+                                <span className="font-mono font-semibold text-[#6B4A08] bg-[#F2E3BA] px-2 py-0.5 rounded-full border border-[#C48F1A]/60">
+                                  {g.codiceInvito}
+                                </span>
+                              )}
+                              {g.telefono && (
+                                <a
+                                  href={`tel:${g.telefono.replace(/[^\d+]/g, '')}`}
+                                  className="text-[#194B73] hover:underline tabular-nums"
+                                >
+                                  {g.telefono}
+                                </a>
+                              )}
+                            </div>
+                          )}
                           {g.accompagnatori && (
                             <div className="text-xs text-[#4E4536] mt-0.5">
                               Con: {g.accompagnatori}
@@ -632,7 +663,7 @@ export default function AdminDashboard() {
                             disabled={g.partecipa === 'no'}
                             value={g.tavoloId || ''}
                             onChange={(e) => handleQuickAssignTable(g, e.target.value)}
-                            className="px-2.5 py-1.5 border border-[#CDB88E] bg-[#F8F2E4] text-xs disabled:opacity-40"
+                            className="px-3 py-1.5 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-xs disabled:opacity-40"
                           >
                             <option value="">Non assegnato</option>
                             {tables.map((t) => (
@@ -650,7 +681,7 @@ export default function AdminDashboard() {
                               setEditingGuest(g);
                               setModalOpen(true);
                             }}
-                            className="p-1.5 text-[#4E4536] hover:text-[#194B73] cursor-pointer"
+                            className="p-1.5 rounded-full text-[#4E4536] hover:bg-[#EAF0F5] hover:text-[#194B73] cursor-pointer transition-colors"
                           >
                             <Pencil className="w-4 h-4" />
                           </button>
@@ -658,7 +689,7 @@ export default function AdminDashboard() {
                             type="button"
                             aria-label={`Elimina ${g.nome}`}
                             onClick={() => handleDeleteGuest(g.id)}
-                            className="p-1.5 text-[#4E4536] hover:text-[#9E2118] cursor-pointer ml-1"
+                            className="p-1.5 rounded-full text-[#4E4536] hover:bg-[#F9EBE8] hover:text-[#9E2118] cursor-pointer ml-1 transition-colors"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -674,7 +705,14 @@ export default function AdminDashboard() {
           <AdminInvitationsTab
             invitations={invitations}
             bnbs={bnbs}
+            rsvps={guests}
             onRefresh={loadAllData}
+          />
+        ) : activeTab === 'grafici' ? (
+          <AdminAnalyticsTab
+            invitations={invitations}
+            rsvps={guests}
+            bnbs={bnbs}
           />
         ) : activeTab === 'bnb' ? (
           <AdminBnbsTab bnbs={bnbs} invitations={invitations} onRefresh={loadAllData} />

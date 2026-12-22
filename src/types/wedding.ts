@@ -12,6 +12,8 @@ export type PhotoCategory = 'sposi' | 'luoghi' | 'invitati' | 'dettagli';
 
 export type InvitationType = 'singolo' | 'coppia' | 'famiglia';
 
+export type ProvisionalStatus = 'si' | 'no' | 'in_attesa';
+
 export interface RsvpRecord {
   id: string;
   nome: string;
@@ -50,10 +52,16 @@ export interface Invitation {
   codice: string;
   nomeVisualizzato: string;
   tipo: InvitationType;
+  telefono?: string;
   membri?: string;
+  adulti?: number;
+  bambini?: number;
+  bomboniere?: number;
+  confermaProvvisoria?: ProvisionalStatus;
   numeroOspitiStimati?: number;
   haBnB: boolean;
   bnbId?: string;
+  nomeBnbRichiesto?: string;
   messaggioBenvenuto?: string;
   noteBnb?: string;
   confermato?: boolean;

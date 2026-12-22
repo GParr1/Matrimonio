@@ -16,6 +16,13 @@ export const WEDDING_IMAGES = {
   calabriaCoast: calabriaCoastWebp,
 } as const;
 
+const envDriveFolderId =
+  import.meta.env.VITE_DRIVE_FOLDER_ID?.trim() || '1bdDyV-BK4H8O5H1VGcv0280_ACCHTrQk';
+const envDriveFolderUrl =
+  import.meta.env.VITE_DRIVE_FOLDER_URL?.trim() ||
+  `https://drive.google.com/drive/folders/${envDriveFolderId}?usp=sharing`;
+const envDriveAppsScriptUrl = import.meta.env.VITE_DRIVE_APPS_SCRIPT_URL?.trim() || '';
+
 export const WEDDING_CONFIG = {
   tema: 'Echi di Magna Grecia',
   sposo: 'Giovanni',
@@ -70,39 +77,43 @@ export const WEDDING_CONFIG = {
     { ora: '23:00', voce: 'Musica dal vivo e brindisi fino a tarda notte' },
   ],
 
-  // Sezione "Regalo / Viaggio di Nozze" (dati dimostrativi modificabili)
+  // Sezione "Regalo / Viaggio di Nozze" (override consigliato tramite variabili VITE_GIFT_* in CI/GitHub)
   regalo: {
     titolo: 'Il nostro viaggio',
     descrizione:
       'Avervi con noi il 9 maggio tra Lamezia Terme e Maida sarà il dono più grande. Se desiderate accompagnare l’inizio della nostra nuova vita insieme, contribuirete al nostro viaggio di nozze tra i mari e le radici del Mediterraneo.',
-    intestatario: 'Giovanni & Alma (dati dimostrativi da aggiornare)',
-    iban: 'IT00 A000 0000 0000 0000 0000 000',
-    banca: 'Banca del Mediterraneo — Filiale Calabria',
+    intestatario:
+      import.meta.env.VITE_GIFT_HOLDER?.trim() || 'Giovanni & Alma (dati dimostrativi da aggiornare)',
+    iban: import.meta.env.VITE_GIFT_IBAN?.trim() || 'IT00 A000 0000 0000 0000 0000 000',
+    banca: import.meta.env.VITE_GIFT_BANK?.trim() || 'Banca del Mediterraneo — Filiale Calabria',
     causale: 'Viaggio di nozze Giovanni e Alma',
   },
 
-  // Sezione "Contatti"
+  // Sezione "Contatti" (override consigliato tramite variabili VITE_GROOM_* / VITE_BRIDE_* in CI/GitHub)
   contatti: [
     {
       nome: 'Giovanni',
       ruolo: 'Lo Sposo',
-      telefono: '+39 340 000 0001',
-      email: 'giovanni.parrone89@gmail.com',
+      telefono: import.meta.env.VITE_GROOM_PHONE?.trim() || '+39 340 000 0001',
+      email: import.meta.env.VITE_GROOM_EMAIL?.trim() || 'giovanni.parrone89@gmail.com',
     },
     {
       nome: 'Alma',
       ruolo: 'La Sposa',
-      telefono: '+39 340 000 0002',
-      email: 'alma.matrimonio@example.com',
+      telefono: import.meta.env.VITE_BRIDE_PHONE?.trim() || '+39 340 000 0002',
+      email: import.meta.env.VITE_BRIDE_EMAIL?.trim() || 'alma.matrimonio@example.com',
     },
   ],
-  // Album condiviso gratuito (Google Foto o Google Drive)
-  // Incolla qui il link pubblico di condivisione del tuo album (es. https://photos.app.goo.gl/... oppure https://drive.google.com/...)
+  // Cartella condivisa Google Drive gratuita per gli scatti degli invitati.
+  // Se pubblichi anche google-apps-script/DriveGalleryApi.gs, incolla l'URL /exec in VITE_DRIVE_APPS_SCRIPT_URL
+  // (o in driveAppsScriptUrl) per mostrare le foto nella griglia del sito con paginazione.
   albumCondiviso: {
     titolo: 'Album Condiviso degli Invitati',
     descrizione:
-      'Caricate le vostre foto e i vostri video della giornata nel nostro album condiviso gratuito su Google Foto o Google Drive.',
-    url: 'https://photos.app.goo.gl/m4Y4g7KG3eaeEtoJ9',
+      'Caricate le vostre foto e i vostri video della giornata direttamente nella nostra cartella condivisa Google Drive: compariranno qui sul sito.',
+    url: envDriveFolderUrl,
+    driveFolderId: envDriveFolderId,
+    driveAppsScriptUrl: envDriveAppsScriptUrl,
   },
   scadenzaRsvp: '31 Marzo 2027',
 } as const;
@@ -257,10 +268,16 @@ export const DEMO_INVITATION: Invitation = {
   codice: 'FAM-ROSSI27',
   nomeVisualizzato: 'Famiglia Rossi',
   tipo: 'famiglia',
+  telefono: '+39 340 123 4567',
   membri: 'Marco Rossi, Laura Bianchi e Sofia',
+  adulti: 2,
+  bambini: 1,
+  bomboniere: 1,
+  confermaProvvisoria: 'si',
   numeroOspitiStimati: 3,
   haBnB: true,
   bnbId: '',
+  nomeBnbRichiesto: '',
   messaggioBenvenuto:
     'Carissimi Marco, Laura e Sofia, non vediamo l’ora di festeggiare insieme a voi il nostro giorno in Calabria tra Lamezia Terme e Maida!',
   noteBnb: 'La notte del 9 maggio è offerta da noi; eventuali notti extra possono essere concordate direttamente con la struttura.',

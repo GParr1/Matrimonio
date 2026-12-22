@@ -1,0 +1,115 @@
+name: Release & Firebase Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'Tipo di incremento versione'
+        required: true
+        default: 'patch'
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+
+permissions:
+  contents: write
+
+concurrency:
+  group: firebase-release-main
+  cancel-in-progress: false
+
+jobs:
+  release-and-deploy:
+    name: Incrementa versione e pubblica su Firebase
+    runs-on: ubuntu-latest
+    # Evita loop infiniti sul commit automatico di release
+    if: github.event_name == 'workflow_dispatch' || !startsWith(github.event.head_commit.message, 'chore(release):')
+
+    env:
+      VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+      VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+      VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+      VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+      VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+      VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+      VITE_FIREBASE_MEASUREMENT_ID: ${{ secrets.VITE_FIREBASE_MEASUREMENT_ID }}
+      VITE_FIREBASE_OAUTH_CLIENT_ID: ${{ secrets.VITE_FIREBASE_OAUTH_CLIENT_ID }}
+      VITE_FIREBASE_RECAPTCHA_SITE_KEY: ${{ secrets.VITE_FIREBASE_RECAPTCHA_SITE_KEY }}
+      VITE_FIRESTORE_DATABASE_ID: ${{ secrets.VITE_FIRESTORE_DATABASE_ID }}
+      VITE_ADMIN_EMAIL: ${{ secrets.VITE_ADMIN_EMAIL }}
+      VITE_DRIVE_FOLDER_ID: ${{ secrets.VITE_DRIVE_FOLDER_ID }}
+      VITE_DRIVE_FOLDER_URL: ${{ secrets.VITE_DRIVE_FOLDER_URL }}
+      VITE_DRIVE_APPS_SCRIPT_URL: ${{ secrets.VITE_DRIVE_APPS_SCRIPT_URL }}
+      VITE_GROOM_PHONE: ${{ secrets.VITE_GROOM_PHONE }}
+      VITE_GROOM_EMAIL: ${{ secrets.VITE_GROOM_EMAIL }}
+      VITE_BRIDE_PHONE: ${{ secrets.VITE_BRIDE_PHONE }}
+      VITE_BRIDE_EMAIL: ${{ secrets.VITE_BRIDE_EMAIL }}
+      VITE_GIFT_HOLDER: ${{ secrets.VITE_GIFT_HOLDER }}
+      VITE_GIFT_IBAN: ${{ secrets.VITE_GIFT_IBAN }}
+      VITE_GIFT_BANK: ${{ secrets.VITE_GIFT_BANK }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Installa dipendenze
+        run: npm install --legacy-peer-deps
+
+      - name: Controllo tipi TypeScript
+        run: npm run lint
+
+      - name: ESLint
+        run: npm run lint:eslint
+
+      - name: Test automatici (Vitest)
+        run: npm run test
+
+      - name: Installa Firebase CLI
+        run: npm install -g firebase-tools
+
+      - name: Incrementa versione app e crea tag
+        id: version
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BUMP="${{ github.event.inputs.bump || 'patch' }}"
+          NEW_VERSION=$(npm version "$BUMP" --no-git-tag-version)
+          echo "new_version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
+          git add package.json
+          if [ -f package-lock.json ]; then git add package-lock.json; fi
+          git commit -m "chore(release): $NEW_VERSION [skip ci]"
+          git tag -a "$NEW_VERSION" -m "Release $NEW_VERSION"
+
+      - name: Prepara credenziali Firebase Service Account
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MATRIMONIO_DCE46 }}
+        run: |
+          if [ -z "$FIREBASE_SA" ]; then
+            echo "::error::Secret FIREBASE_SERVICE_ACCOUNT_MATRIMONIO_DCE46 non configurato su GitHub."
+            exit 1
+          fi
+          printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/firebase-sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-sa.json" >> "$GITHUB_ENV"
+
+      - name: Esegui npm run deploy (build + Firebase Hosting & Firestore Rules)
+        run: npm run deploy
+
+      - name: Push nuova versione e tag su GitHub
+        run: |
+          git push origin HEAD:main --follow-tags
+
+      - name: Rimuovi file temporaneo credenziali
+        if: always()
+        run: rm -f "$RUNNER_TEMP/firebase-sa.json"

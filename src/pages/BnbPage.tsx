@@ -37,7 +37,7 @@ export default function BnbPage() {
 
         <div className="max-w-3xl mx-auto px-6 py-16 md:py-24">
           {!invitation ? (
-            <div className="bg-[#FCF9F1] border-2 border-[#C48F1A] p-8 sm:p-10 text-center">
+            <div className="bg-[#FCF9F1] border-2 border-[#C48F1A] rounded-3xl shadow-sm p-8 sm:p-10 text-center">
               <KeyRound className="w-10 h-10 text-[#194B73] mx-auto mb-4" aria-hidden="true" />
               <h2 className="font-serif text-3xl text-[#10324E]">
                 Sezione riservata agli invitati con codice
@@ -48,14 +48,14 @@ export default function BnbPage() {
               <button
                 type="button"
                 onClick={openModal}
-                className="mt-6 inline-flex items-center gap-2 px-6 py-3 bg-[#194B73] text-white text-sm font-semibold tracking-wider uppercase hover:bg-[#10324E] transition-colors cursor-pointer"
+                className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#194B73] text-white text-sm font-semibold tracking-wider uppercase hover:bg-[#10324E] transition-colors cursor-pointer"
               >
                 <KeyRound className="w-4 h-4" aria-hidden="true" />
                 <span>Inserisci codice invito</span>
               </button>
             </div>
           ) : !invitation.haBnB ? (
-            <div className="bg-[#FCF9F1] border border-[#CDB88E] p-8 sm:p-10 text-center">
+            <div className="bg-[#FCF9F1] border border-[#CDB88E] rounded-3xl shadow-sm p-8 sm:p-10 text-center">
               <BedDouble className="w-10 h-10 text-[#6B4A08] mx-auto mb-4" aria-hidden="true" />
               <h2 className="font-serif text-3xl text-[#10324E]">
                 Nessun pernottamento B&amp;B associato
@@ -65,7 +65,7 @@ export default function BnbPage() {
               </p>
               <Link
                 to="/contatti"
-                className="mt-6 inline-flex items-center gap-2 px-6 py-3 bg-[#194B73] text-white text-sm font-semibold hover:bg-[#10324E] transition-colors"
+                className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#194B73] text-white text-sm font-semibold hover:bg-[#10324E] transition-colors"
               >
                 <span>Vai ai Contatti</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -74,7 +74,7 @@ export default function BnbPage() {
           ) : (
             <div className="space-y-8">
               {/* Condizioni di soggiorno (Oro & Agrumi) */}
-              <div className="bg-[#F2E3BA] border-2 border-[#C48F1A] p-6 flex items-start gap-3.5">
+              <div className="bg-[#F2E3BA] border-2 border-[#C48F1A] rounded-3xl p-6 flex items-start gap-3.5">
                 <Info className="w-5 h-5 text-[#6B4A08] shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="text-sm text-[#10324E] leading-relaxed">
                   <p className="font-bold">
@@ -87,11 +87,11 @@ export default function BnbPage() {
               </div>
 
               {loadingBnb ? (
-                <div className="bg-[#FCF9F1] border border-[#CDB88E] p-10 text-center font-serif text-xl text-[#4E4536]">
+                <div className="bg-[#FCF9F1] border border-[#CDB88E] rounded-3xl p-10 text-center font-serif text-xl text-[#4E4536]">
                   Recupero della struttura assegnata...
                 </div>
               ) : assignedBnb ? (
-                <div className="bg-[#FCF9F1] border-2 border-[#194B73] overflow-hidden">
+                <div className="bg-[#FCF9F1] border-2 border-[#194B73] rounded-3xl shadow-sm overflow-hidden">
                   <div className="bg-[#194B73] text-[#F8F2E4] px-7 py-5 border-b-2 border-[#C48F1A] flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <p className="font-classical text-[11px] tracking-[0.22em] uppercase text-[#F3D27A]">
@@ -150,7 +150,7 @@ export default function BnbPage() {
                     )}
 
                     {invitation.noteBnb && (
-                      <div className="p-4 bg-[#EAF0F5] border border-[#194B73]/30 text-sm text-[#10324E]">
+                      <div className="p-4 rounded-2xl bg-[#EAF0F5] border border-[#194B73]/30 text-sm text-[#10324E]">
                         <strong className="block text-xs uppercase tracking-[0.14em] text-[#194B73] mb-1">
                           Nota per voi
                         </strong>
@@ -170,7 +170,7 @@ export default function BnbPage() {
                           href={assignedBnb.mapsUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-6 py-3 bg-[#194B73] text-white text-sm font-semibold hover:bg-[#10324E] transition-colors"
+                          className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#194B73] text-white text-sm font-semibold hover:bg-[#10324E] transition-colors"
                         >
                           <span>Apri su Google Maps</span>
                           <ExternalLink className="w-4 h-4" aria-hidden="true" />
@@ -180,7 +180,7 @@ export default function BnbPage() {
                   </div>
                 </div>
               ) : (
-                <div className="bg-[#FCF9F1] border-2 border-[#C48F1A] p-8 sm:p-10 text-center">
+                <div className="bg-[#FCF9F1] border-2 border-[#C48F1A] rounded-3xl shadow-sm p-8 sm:p-10 text-center">
                   <BedDouble className="w-11 h-11 text-[#2E4420] mx-auto mb-4" aria-hidden="true" />
                   <h2 className="font-serif text-3xl sm:text-4xl text-[#194B73]">
                     Il tuo B&amp;B ti verrà assegnato dopo la conferma
@@ -193,7 +193,7 @@ export default function BnbPage() {
                   )}
                   <Link
                     to="/rsvp"
-                    className="mt-7 inline-flex items-center gap-2 px-6 py-3 bg-[#2E4420] text-white text-sm font-semibold tracking-wider uppercase hover:bg-[#213217] transition-colors"
+                    className="mt-7 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2E4420] text-white text-sm font-semibold tracking-wider uppercase hover:bg-[#213217] transition-colors"
                   >
                     <span>Conferma la presenza</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />

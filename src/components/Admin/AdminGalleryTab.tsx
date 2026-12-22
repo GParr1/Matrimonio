@@ -1,7 +1,8 @@
-import { deleteDoc, doc, updateDoc } from 'firebase/firestore';
-import { Check, Clock, EyeOff, Trash2 } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { addDoc, collection, deleteDoc, doc, updateDoc } from 'firebase/firestore';
+import { Check, Clock, EyeOff, Plus, Trash2 } from 'lucide-react';
 import { db, handleFirestoreError, OperationType } from '../../lib/firebase';
-import type { GalleryPhoto } from '../../types/wedding';
+import type { GalleryPhoto, PhotoCategory } from '../../types/wedding';
 import { EditorialImage } from '../EditorialImage';
 
 interface AdminGalleryTabProps {
@@ -9,7 +10,70 @@ interface AdminGalleryTabProps {
   onRefresh: () => Promise<void>;
 }
 
+const CATEGORY_OPTIONS: Array<{ value: PhotoCategory; label: string }> = [
+  { value: 'invitati', label: 'Scatti degli Invitati' },
+  { value: 'sposi', label: 'Gli Sposi' },
+  { value: 'luoghi', label: 'Calabria & Luoghi' },
+  { value: 'dettagli', label: 'Dettagli' },
+];
+
+function isValidHttpsUrl(raw: string): boolean {
+  try {
+    return new URL(raw).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 export function AdminGalleryTab({ photos, onRefresh }: AdminGalleryTabProps) {
+  const [url, setUrl] = useState('');
+  const [autore, setAutore] = useState('');
+  const [didascalia, setDidascalia] = useState('');
+  const [categoria, setCategoria] = useState<PhotoCategory>('invitati');
+  const [approvata, setApprovata] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState('');
+
+  const handleAddPhoto = async (e: FormEvent) => {
+    e.preventDefault();
+    setFeedback('');
+
+    const cleanUrl = url.trim();
+    const cleanAutore = autore.trim();
+    if (!isValidHttpsUrl(cleanUrl)) {
+      setFeedback('Inserisci un link diretto immagine valido che inizi con https://');
+      return;
+    }
+    if (!cleanAutore) {
+      setFeedback('Inserisci il nome di chi ha scattato o condiviso la foto.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      await addDoc(collection(db, 'gallery'), {
+        url: cleanUrl,
+        autore: cleanAutore.slice(0, 120),
+        didascalia: didascalia.trim().slice(0, 260),
+        categoria,
+        approvata,
+        dataCaricamento: new Date().toISOString(),
+      });
+      setUrl('');
+      setAutore('');
+      setDidascalia('');
+      setCategoria('invitati');
+      setApprovata(true);
+      setFeedback('Foto aggiunta alla galleria.');
+      await onRefresh();
+    } catch (err) {
+      setFeedback('Impossibile salvare la foto. Verifica il link e le regole Firestore.');
+      handleFirestoreError(err, OperationType.CREATE, 'gallery');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const toggleApprove = async (photo: GalleryPhoto) => {
     try {
       await updateDoc(doc(db, 'gallery', photo.id), {
@@ -35,86 +99,191 @@ export function AdminGalleryTab({ photos, onRefresh }: AdminGalleryTabProps) {
     }
   };
 
-  if (photos.length === 0) {
-    return (
-      <div className="bg-white border border-[#CDB88E] p-12 text-center">
-        <p className="font-serif text-2xl text-[#1F1B14]">
-          Raccolta foto attiva tramite album condiviso
-        </p>
-        <p className="mt-2 text-sm text-[#4E4536] max-w-lg mx-auto leading-relaxed">
-          Per evitare costi di archiviazione su Firebase Storage, gli invitati possono caricare le foto direttamente nell’album gratuito Google Foto o Google Drive configurabile in <code className="font-mono text-xs bg-[#F2E3BA] px-1.5 py-0.5 text-[#10324E]">weddingConfig.ts</code> (<code className="font-mono text-xs bg-[#F2E3BA] px-1.5 py-0.5 text-[#10324E]">albumCondiviso.url</code>).
-        </p>
-      </div>
-    );
-  }
-
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      {photos.map((photo) => (
-        <article
-          key={photo.id}
-          className="bg-white border border-[#CDB88E] flex flex-col overflow-hidden"
-        >
-          <div className="aspect-[4/3] bg-[#EFE5CE] overflow-hidden">
-            <EditorialImage
-              src={photo.url}
-              alt={photo.didascalia || photo.autore}
-              className="w-full h-full object-cover"
+    <div className="space-y-8">
+      {/* Modulo rapido per pubblicare scatti diretti nella galleria del sito */}
+      <form onSubmit={handleAddPhoto} className="bg-white border border-[#CDB88E] rounded-2xl shadow-sm p-6 space-y-4">
+        <div>
+          <h2 className="font-serif text-2xl text-[#10324E]">
+            Aggiungi foto alla Galleria del sito
+          </h2>
+          <p className="mt-1 text-xs text-[#4E4536] leading-relaxed">
+            Gli album condivisi di Google Foto non sincronizzano automaticamente le immagini sul sito: incolla qui il link diretto (<code className="font-mono bg-[#F2E3BA] px-1 text-[#10324E]">https://...</code>) di uno scatto per mostrarlo subito nella sezione «Scatti degli Invitati».
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="md:col-span-2">
+            <label htmlFor="gallery-url" className="block text-xs font-bold uppercase tracking-wider text-[#194B73] mb-1">
+              URL diretto immagine (https://)
+            </label>
+            <input
+              id="gallery-url"
+              type="url"
+              required
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              placeholder="https://..."
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF9F1] border border-[#CDB88E] focus:border-[#194B73] focus:outline-none text-sm text-[#1F1B14]"
             />
           </div>
-          <div className="p-4 flex flex-col flex-1">
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-medium text-[#1F1B14] truncate">{photo.autore}</span>
-              <span
-                className={
-                  photo.approvata
-                    ? 'inline-flex items-center gap-1 text-[#2E4420] font-semibold shrink-0'
-                    : 'inline-flex items-center gap-1 text-[#6B4A08] font-semibold shrink-0'
-                }
-              >
-                {photo.approvata ? (
-                  <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                ) : (
-                  <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                )}
-                <span>{photo.approvata ? 'Pubblicata' : 'In attesa'}</span>
-              </span>
-            </div>
-            {photo.didascalia && (
-              <p className="mt-1.5 text-xs text-[#4E4536] line-clamp-2">
-                {photo.didascalia}
-              </p>
-            )}
-            <div className="mt-4 pt-3 border-t border-[#CDB88E] flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => toggleApprove(photo)}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 text-xs font-medium border border-[#CDB88E] hover:border-[#2E4420] text-[#1F1B14] cursor-pointer"
-              >
-                {photo.approvata ? (
-                  <>
-                    <EyeOff className="w-3.5 h-3.5" />
-                    <span>Nascondi</span>
-                  </>
-                ) : (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-[#2E4420]" />
-                    <span>Approva</span>
-                  </>
-                )}
-              </button>
-              <button
-                type="button"
-                aria-label="Elimina foto"
-                onClick={() => handleDelete(photo)}
-                className="p-2 border border-[#CDB88E] text-[#4E4536] hover:text-[#9E2118] hover:border-[#9E2118]/40 cursor-pointer"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
+
+          <div>
+            <label htmlFor="gallery-autore" className="block text-xs font-bold uppercase tracking-wider text-[#194B73] mb-1">
+              Autore / Invitato
+            </label>
+            <input
+              id="gallery-autore"
+              type="text"
+              required
+              maxLength={120}
+              value={autore}
+              onChange={(e) => setAutore(e.target.value)}
+              placeholder="Es. Famiglia Rossi"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF9F1] border border-[#CDB88E] focus:border-[#194B73] focus:outline-none text-sm text-[#1F1B14]"
+            />
           </div>
-        </article>
-      ))}
+
+          <div>
+            <label htmlFor="gallery-categoria" className="block text-xs font-bold uppercase tracking-wider text-[#194B73] mb-1">
+              Categoria
+            </label>
+            <select
+              id="gallery-categoria"
+              value={categoria}
+              onChange={(e) => setCategoria(e.target.value as PhotoCategory)}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF9F1] border border-[#CDB88E] focus:border-[#194B73] focus:outline-none text-sm text-[#1F1B14]"
+            >
+              {CATEGORY_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="md:col-span-2">
+            <label htmlFor="gallery-didascalia" className="block text-xs font-bold uppercase tracking-wider text-[#194B73] mb-1">
+              Didascalia (opzionale)
+            </label>
+            <input
+              id="gallery-didascalia"
+              type="text"
+              maxLength={260}
+              value={didascalia}
+              onChange={(e) => setDidascalia(e.target.value)}
+              placeholder="Es. Brindisi nei giardini di Tenuta Balzano"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF9F1] border border-[#CDB88E] focus:border-[#194B73] focus:outline-none text-sm text-[#1F1B14]"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-[#1F1B14] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={approvata}
+              onChange={(e) => setApprovata(e.target.checked)}
+              className="w-4 h-4 accent-[#194B73]"
+            />
+            <span>Pubblica subito sul sito (approvata)</span>
+          </label>
+
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#194B73] hover:bg-[#10324E] text-white text-xs font-bold uppercase tracking-wider disabled:opacity-60 cursor-pointer"
+          >
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            <span>{saving ? 'Salvataggio...' : 'Aggiungi foto'}</span>
+          </button>
+        </div>
+
+        {feedback && (
+          <p className="text-xs font-medium text-[#10324E] rounded-xl bg-[#F2E3BA] border border-[#C48F1A] px-3.5 py-2.5">
+            {feedback}
+          </p>
+        )}
+      </form>
+
+      {photos.length === 0 ? (
+        <div className="bg-white border border-[#CDB88E] rounded-2xl p-10 text-center">
+          <p className="font-serif text-2xl text-[#1F1B14]">
+            Raccolta foto attiva tramite album condiviso
+          </p>
+          <p className="mt-2 text-sm text-[#4E4536] max-w-lg mx-auto leading-relaxed">
+            Per evitare costi di archiviazione su Firebase Storage, gli invitati caricano le foto direttamente nell’album gratuito Google Foto configurato in <code className="font-mono text-xs bg-[#F2E3BA] px-1.5 py-0.5 text-[#10324E]">weddingConfig.ts</code> (<code className="font-mono text-xs bg-[#F2E3BA] px-1.5 py-0.5 text-[#10324E]">albumCondiviso.url</code>). Usa il modulo qui sopra per mettere in evidenza singoli scatti nella galleria del sito.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {photos.map((photo) => (
+            <article
+              key={photo.id}
+              className="bg-white border border-[#CDB88E] rounded-2xl shadow-sm flex flex-col overflow-hidden"
+            >
+              <div className="aspect-[4/3] bg-[#EFE5CE] overflow-hidden">
+                <EditorialImage
+                  src={photo.url}
+                  alt={photo.didascalia || photo.autore}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="p-4 flex flex-col flex-1">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-medium text-[#1F1B14] truncate">{photo.autore}</span>
+                  <span
+                    className={
+                      photo.approvata
+                        ? 'inline-flex items-center gap-1 text-[#2E4420] font-semibold shrink-0'
+                        : 'inline-flex items-center gap-1 text-[#6B4A08] font-semibold shrink-0'
+                    }
+                  >
+                    {photo.approvata ? (
+                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                    ) : (
+                      <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                    )}
+                    <span>{photo.approvata ? 'Pubblicata' : 'In attesa'}</span>
+                  </span>
+                </div>
+                {photo.didascalia && (
+                  <p className="mt-1.5 text-xs text-[#4E4536] line-clamp-2">
+                    {photo.didascalia}
+                  </p>
+                )}
+                <div className="mt-4 pt-3 border-t border-[#CDB88E] flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => toggleApprove(photo)}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-full text-xs font-medium border border-[#CDB88E] hover:border-[#2E4420] text-[#1F1B14] cursor-pointer"
+                  >
+                    {photo.approvata ? (
+                      <>
+                        <EyeOff className="w-3.5 h-3.5" />
+                        <span>Nascondi</span>
+                      </>
+                    ) : (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-[#2E4420]" />
+                        <span>Approva</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Elimina foto"
+                    onClick={() => handleDelete(photo)}
+                    className="p-2 rounded-full border border-[#CDB88E] text-[#4E4536] hover:text-[#9E2118] hover:border-[#9E2118]/40 cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

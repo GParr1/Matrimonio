@@ -102,7 +102,7 @@ export function TableauSection() {
     <section id="tableau" className="py-16 md:py-24 px-6 bg-[#10324E]">
       <div className="max-w-7xl mx-auto">
         {/* Grand Parchment Tableau Poster Frame */}
-        <div className="echi-frame bg-[#FCF9F1] p-6 sm:p-10 md:p-14">
+        <div className="echi-frame bg-[#FCF9F1] rounded-3xl p-6 sm:p-10 md:p-14">
           <div className="greek-meander-border mb-8" aria-hidden="true" />
 
           {/* Header inspired by user's Tableau Mariage reference */}
@@ -132,7 +132,7 @@ export function TableauSection() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cerca il tuo nome o il tavolo..."
                   aria-label="Cerca nel tableau mariage"
-                  className="w-full pl-10 pr-4 py-2.5 bg-[#F8F2E4] border-2 border-[#194B73]/35 text-sm text-[#1F1B14] focus:border-[#194B73] focus:outline-none transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#F8F2E4] border-2 border-[#194B73]/35 text-sm text-[#1F1B14] focus:border-[#194B73] focus:outline-none transition-colors"
                 />
               </div>
 
@@ -144,7 +144,7 @@ export function TableauSection() {
             </div>
 
             <figure className="lg:col-span-5">
-              <div className="aspect-[4/3] overflow-hidden border-2 border-[#C48F1A] bg-[#EFE5CE]">
+              <div className="aspect-[4/3] overflow-hidden rounded-2xl border-2 border-[#C48F1A] bg-[#EFE5CE]">
                 <EditorialImage
                   src={WEDDING_IMAGES.tableauBanner}
                   alt="Pergamena antica con busto classico greco, anfore blu cobalto, limoni, bergamotto, zagara e peperoncino calabrese"
@@ -165,7 +165,7 @@ export function TableauSection() {
               {[1, 2, 3, 4].map((n) => (
                 <div
                   key={n}
-                  className="h-56 bg-[#F8F2E4] border border-[#CDB88E] animate-pulse"
+                  className="h-56 rounded-2xl bg-[#F8F2E4] border border-[#CDB88E] animate-pulse"
                 />
               ))}
             </div>
@@ -195,7 +195,7 @@ export function TableauSection() {
                 return (
                   <article
                     key={table.id}
-                    className="bg-[#F8F2E4] border border-[#C48F1A] overflow-hidden text-center flex flex-col"
+                    className="bg-[#F8F2E4] border border-[#C48F1A] rounded-2xl shadow-sm overflow-hidden text-center flex flex-col"
                   >
                     <div className={`py-2.5 px-4 ${headerClass}`}>
                       <span className="font-classical text-[10px] font-semibold tracking-[0.22em] uppercase">

@@ -75,8 +75,10 @@ service cloud.firestore {
 
     function isValidInvitation(data, code) {
       let allowedKeys = [
-        'codice', 'nomeVisualizzato', 'tipo', 'membri', 'numeroOspitiStimati',
-        'haBnB', 'bnbId', 'messaggioBenvenuto', 'noteBnb', 'confermato', 'dataCreazione'
+        'codice', 'nomeVisualizzato', 'tipo', 'telefono', 'membri',
+        'adulti', 'bambini', 'bomboniere', 'confermaProvvisoria',
+        'numeroOspitiStimati', 'haBnB', 'bnbId', 'nomeBnbRichiesto',
+        'messaggioBenvenuto', 'noteBnb', 'confermato', 'dataCreazione'
       ];
       return data.keys().hasAll(['codice', 'nomeVisualizzato', 'tipo', 'haBnB', 'dataCreazione'])
         && data.keys().hasOnly(allowedKeys)
@@ -85,10 +87,16 @@ service cloud.firestore {
         && data.codice.matches('^[A-Z0-9_\\-]+$')
         && data.nomeVisualizzato is string && data.nomeVisualizzato.size() >= 2 && data.nomeVisualizzato.size() <= 140
         && data.tipo in ['singolo', 'coppia', 'famiglia']
+        && isOptionalString(data, 'telefono', 40)
         && isOptionalString(data, 'membri', 400)
-        && isOptionalIntRange(data, 'numeroOspitiStimati', 1, 20)
+        && isOptionalIntRange(data, 'adulti', 0, 20)
+        && isOptionalIntRange(data, 'bambini', 0, 20)
+        && isOptionalIntRange(data, 'bomboniere', 0, 20)
+        && (!('confermaProvvisoria' in data) || data.confermaProvvisoria in ['si', 'no', 'in_attesa'])
+        && isOptionalIntRange(data, 'numeroOspitiStimati', 0, 30)
         && data.haBnB is bool
         && isOptionalString(data, 'bnbId', 128)
+        && isOptionalString(data, 'nomeBnbRichiesto', 140)
         && isOptionalString(data, 'messaggioBenvenuto', 500)
         && isOptionalString(data, 'noteBnb', 400)
         && isOptionalBool(data, 'confermato')

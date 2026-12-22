@@ -91,7 +91,7 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
             type="button"
             onClick={openModal}
             aria-label={invitation ? `Invito attivo: ${invitation.nomeVisualizzato}` : 'Inserisci codice invito'}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium whitespace-nowrap shrink-0 text-[#F3D27A] hover:text-white transition-colors cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium whitespace-nowrap shrink-0 text-[#F3D27A] hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
           >
             <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
             <span className="max-w-[120px] truncate">
@@ -101,7 +101,7 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
 
           <Link
             to="/rsvp"
-            className="hidden sm:inline-flex items-center px-5 py-2 text-xs font-semibold tracking-wider uppercase whitespace-nowrap shrink-0 bg-[#9E2118] text-[#F8F2E4] border border-[#E8C15A]/60 hover:bg-[#7A1811] transition-colors"
+            className="hidden sm:inline-flex items-center px-5 py-2 rounded-full text-xs font-semibold tracking-wider uppercase whitespace-nowrap shrink-0 bg-[#9E2118] text-[#F8F2E4] border border-[#E8C15A]/60 hover:bg-[#7A1811] transition-colors"
           >
             Conferma RSVP
           </Link>
@@ -110,7 +110,7 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
             aria-label={menuOpen ? 'Chiudi menu' : 'Apri menu'}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="lg:hidden p-2 min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#F3D27A] cursor-pointer"
+            className="lg:hidden p-2 min-w-[44px] min-h-[44px] rounded-full hover:bg-white/10 inline-flex items-center justify-center text-[#F3D27A] cursor-pointer transition-colors"
           >
             {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -165,14 +165,14 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
                   setMenuOpen(false);
                   openModal();
                 }}
-                className="w-full py-2.5 border border-[#F3D27A]/60 text-[#F3D27A] text-xs font-semibold tracking-wider uppercase cursor-pointer inline-flex items-center justify-center gap-2"
+                className="w-full py-2.5 rounded-full border border-[#F3D27A]/60 text-[#F3D27A] text-xs font-semibold tracking-wider uppercase cursor-pointer inline-flex items-center justify-center gap-2 hover:bg-white/10 transition-colors"
               >
                 <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{invitation ? invitation.nomeVisualizzato : 'Inserisci codice invito'}</span>
               </button>
               <Link
                 to="/rsvp"
-                className="block w-full text-center py-3 bg-[#9E2118] text-white text-sm font-semibold tracking-wider uppercase hover:bg-[#7A1811] transition-colors"
+                className="block w-full text-center py-3 rounded-full bg-[#9E2118] text-white text-sm font-semibold tracking-wider uppercase hover:bg-[#7A1811] transition-colors"
               >
                 Conferma la tua presenza
               </Link>

@@ -32,6 +32,7 @@ export function RsvpSection() {
     setForm((prev) => ({
       ...prev,
       nome: prev.nome || invitation.nomeVisualizzato,
+      telefono: prev.telefono || invitation.telefono || '',
       accompagnatori: prev.accompagnatori || invitation.membri || '',
       numeroPartecipanti:
         prev.numeroPartecipanti === 1 && invitation.numeroOspitiStimati
@@ -110,7 +111,7 @@ export function RsvpSection() {
 
       <div className="py-16 md:py-20 px-6">
         <div className="max-w-3xl mx-auto">
-          <div className="bg-[#FCF9F1] border-2 border-[#C48F1A] p-7 sm:p-12">
+          <div className="bg-[#FCF9F1] border-2 border-[#C48F1A] rounded-3xl shadow-sm p-7 sm:p-12">
             {submitted ? (
               <div className="text-center py-8">
                 <CheckCircle2
@@ -131,7 +132,7 @@ export function RsvpSection() {
                   {form.partecipa === 'si' && invitation?.haBnB && (
                     <Link
                       to="/bnb"
-                      className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#2E4420] text-white text-sm font-semibold hover:bg-[#213217] transition-colors"
+                      className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#2E4420] text-white text-sm font-semibold hover:bg-[#213217] transition-colors"
                     >
                       <BedDouble className="w-4 h-4" aria-hidden="true" />
                       <span>Vedi info B&amp;B</span>
@@ -140,7 +141,7 @@ export function RsvpSection() {
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="px-6 py-2.5 bg-[#194B73] text-white text-sm font-semibold hover:bg-[#10324E] transition-colors cursor-pointer"
+                    className="px-6 py-2.5 rounded-full bg-[#194B73] text-white text-sm font-semibold hover:bg-[#10324E] transition-colors cursor-pointer"
                   >
                     Invia un’altra risposta
                   </button>
@@ -151,7 +152,7 @@ export function RsvpSection() {
                 {errorMessage && (
                   <div
                     role="alert"
-                    className="flex items-start gap-3 p-4 bg-[#F9EBE8] border border-[#9E2118] text-[#9E2118] text-sm font-medium"
+                    className="flex items-start gap-3 p-4 rounded-2xl bg-[#F9EBE8] border border-[#9E2118] text-[#9E2118] text-sm font-medium"
                   >
                     <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
                     <span>{errorMessage}</span>
@@ -167,7 +168,7 @@ export function RsvpSection() {
                     <button
                       type="button"
                       onClick={() => setForm((prev) => ({ ...prev, partecipa: 'si' }))}
-                      className={`py-3.5 px-4 text-sm font-semibold border-2 transition-colors cursor-pointer ${
+                      className={`py-3.5 px-4 rounded-2xl text-sm font-semibold border-2 transition-colors cursor-pointer ${
                         form.partecipa === 'si'
                           ? 'bg-[#2E4420] border-[#2E4420] text-white'
                           : 'bg-white border-[#CDB88E] text-[#1F1B14] hover:border-[#2E4420]'
@@ -178,7 +179,7 @@ export function RsvpSection() {
                     <button
                       type="button"
                       onClick={() => setForm((prev) => ({ ...prev, partecipa: 'no' }))}
-                      className={`py-3.5 px-4 text-sm font-semibold border-2 transition-colors cursor-pointer ${
+                      className={`py-3.5 px-4 rounded-2xl text-sm font-semibold border-2 transition-colors cursor-pointer ${
                         form.partecipa === 'no'
                           ? 'bg-[#9E2118] border-[#9E2118] text-white'
                           : 'bg-white border-[#CDB88E] text-[#1F1B14] hover:border-[#9E2118]'
@@ -206,7 +207,7 @@ export function RsvpSection() {
                     value={form.nome}
                     onChange={(e) => setForm((prev) => ({ ...prev, nome: e.target.value }))}
                     placeholder="Es. Marco Bianchi"
-                    className="w-full px-4 py-3 bg-[#F8F2E4] border border-[#CDB88E] text-sm text-[#1F1B14] focus:border-[#2E4420] focus:outline-none transition-colors"
+                    className="w-full px-4 py-3 rounded-2xl bg-[#F8F2E4] border border-[#CDB88E] text-sm text-[#1F1B14] focus:border-[#2E4420] focus:outline-none transition-colors"
                   />
                 </div>
 
@@ -224,7 +225,7 @@ export function RsvpSection() {
                     value={form.email}
                     onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
                     placeholder="nome@esempio.it"
-                    className="w-full px-4 py-3 bg-[#F8F2E4] border border-[#CDB88E] text-sm text-[#1F1B14] focus:border-[#2E4420] focus:outline-none transition-colors"
+                    className="w-full px-4 py-3 rounded-2xl bg-[#F8F2E4] border border-[#CDB88E] text-sm text-[#1F1B14] focus:border-[#2E4420] focus:outline-none transition-colors"
                   />
                 </div>
 
@@ -242,7 +243,7 @@ export function RsvpSection() {
                     value={form.telefono}
                     onChange={(e) => setForm((prev) => ({ ...prev, telefono: e.target.value }))}
                     placeholder="+39 340 123 4567"
-                    className="w-full px-4 py-3 bg-[#F8F2E4] border border-[#CDB88E] text-sm text-[#1F1B14] focus:border-[#2E4420] focus:outline-none transition-colors"
+                    className="w-full px-4 py-3 rounded-2xl bg-[#F8F2E4] border border-[#CDB88E] text-sm text-[#1F1B14] focus:border-[#2E4420] focus:outline-none transition-colors"
                   />
                 </div>
               </div>
@@ -270,7 +271,7 @@ export function RsvpSection() {
                             numeroPartecipanti: Number(e.target.value),
                           }))
                         }
-                        className="w-full px-4 py-3 bg-[#F8F2E4] border border-[#CDB88E] text-sm text-[#1F1B14] tabular-nums focus:border-[#2E4420] focus:outline-none transition-colors"
+                        className="w-full px-4 py-3 rounded-2xl bg-[#F8F2E4] border border-[#CDB88E] text-sm text-[#1F1B14] tabular-nums focus:border-[#2E4420] focus:outline-none transition-colors"
                       />
                     </div>
 
@@ -293,7 +294,7 @@ export function RsvpSection() {
                             bambini: Number(e.target.value),
                           }))
                         }
-                        className="w-full px-4 py-3 bg-[#F8F2E4] border border-[#CDB88E] text-sm text-[#1F1B14] tabular-nums focus:border-[#2E4420] focus:outline-none transition-colors"
+                        className="w-full px-4 py-3 rounded-2xl bg-[#F8F2E4] border border-[#CDB88E] text-sm text-[#1F1B14] tabular-nums focus:border-[#2E4420] focus:outline-none transition-colors"
                       />
                     </div>
                   </div>
@@ -314,7 +315,7 @@ export function RsvpSection() {
                         setForm((prev) => ({ ...prev, accompagnatori: e.target.value }))
                       }
                       placeholder="Es. Laura Rossi, Sofia Bianchi (6 anni)"
-                      className="w-full px-4 py-3 bg-[#F8F2E4] border border-[#CDB88E] text-sm text-[#1F1B14] focus:border-[#2E4420] focus:outline-none transition-colors"
+                      className="w-full px-4 py-3 rounded-2xl bg-[#F8F2E4] border border-[#CDB88E] text-sm text-[#1F1B14] focus:border-[#2E4420] focus:outline-none transition-colors"
                     />
                   </div>
 
@@ -335,7 +336,7 @@ export function RsvpSection() {
                             preferenzeAlimentari: e.target.value as DietaryPreference,
                           }))
                         }
-                        className="w-full px-4 py-3 bg-[#F8F2E4] border border-[#CDB88E] text-sm text-[#1F1B14] focus:border-[#2E4420] focus:outline-none transition-colors"
+                        className="w-full px-4 py-3 rounded-2xl bg-[#F8F2E4] border border-[#CDB88E] text-sm text-[#1F1B14] focus:border-[#2E4420] focus:outline-none transition-colors"
                       >
                         {Object.entries(DIETARY_LABELS).map(([key, label]) => (
                           <option key={key} value={key}>
@@ -361,7 +362,7 @@ export function RsvpSection() {
                           setForm((prev) => ({ ...prev, allergie: e.target.value }))
                         }
                         placeholder="Es. Celiachia, frutta a guscio, lattosio"
-                        className="w-full px-4 py-3 bg-[#F8F2E4] border border-[#CDB88E] text-sm text-[#1F1B14] focus:border-[#2E4420] focus:outline-none transition-colors"
+                        className="w-full px-4 py-3 rounded-2xl bg-[#F8F2E4] border border-[#CDB88E] text-sm text-[#1F1B14] focus:border-[#2E4420] focus:outline-none transition-colors"
                       />
                     </div>
                   </div>
@@ -383,7 +384,7 @@ export function RsvpSection() {
                   value={form.messaggio}
                   onChange={(e) => setForm((prev) => ({ ...prev, messaggio: e.target.value }))}
                   placeholder="Lasciateci un augurio, un consiglio per la festa o la vostra canzone del cuore..."
-                  className="w-full px-4 py-3 bg-[#F8F2E4] border border-[#CDB88E] text-sm text-[#1F1B14] focus:border-[#2E4420] focus:outline-none transition-colors resize-none"
+                  className="w-full px-4 py-3 rounded-2xl bg-[#F8F2E4] border border-[#CDB88E] text-sm text-[#1F1B14] focus:border-[#2E4420] focus:outline-none transition-colors resize-none"
                 />
               </div>
 
@@ -391,7 +392,7 @@ export function RsvpSection() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-3.5 bg-[#194B73] hover:bg-[#10324E] disabled:opacity-60 text-white text-sm font-semibold tracking-wider uppercase transition-colors cursor-pointer"
+                  className="w-full py-3.5 rounded-full bg-[#194B73] hover:bg-[#10324E] disabled:opacity-60 text-white text-sm font-semibold tracking-wider uppercase transition-colors cursor-pointer"
                 >
                   {submitting ? 'Invio in corso...' : 'Invia Conferma'}
                 </button>

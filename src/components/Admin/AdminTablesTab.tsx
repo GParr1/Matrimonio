@@ -126,7 +126,7 @@ export function AdminTablesTab({ tables, guests, onRefresh }: AdminTablesTabProp
       {/* Form Creazione / Modifica Tavolo */}
       <form
         onSubmit={handleSubmit}
-        className="bg-white border border-[#CDB88E] p-6 space-y-4"
+        className="bg-white border border-[#CDB88E] rounded-2xl shadow-sm p-6 space-y-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-serif text-2xl text-[#1F1B14]">
@@ -138,7 +138,7 @@ export function AdminTablesTab({ tables, guests, onRefresh }: AdminTablesTabProp
                 type="button"
                 disabled={saving}
                 onClick={handleSeedStarterTables}
-                className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#C48F1A] text-[#6B4A08] text-xs font-medium hover:bg-[#EFE5CE] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#C48F1A] text-[#6B4A08] text-xs font-medium hover:bg-[#EFE5CE] cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Carica 8 tavoli Echi di Magna Grecia</span>
@@ -149,7 +149,7 @@ export function AdminTablesTab({ tables, guests, onRefresh }: AdminTablesTabProp
                 type="button"
                 disabled={saving}
                 onClick={handleSyncDisplayNames}
-                className="px-4 py-2 bg-[#194B73] text-white text-xs font-medium hover:bg-[#10324E] cursor-pointer"
+                className="px-4 py-2 rounded-full bg-[#194B73] text-white text-xs font-medium hover:bg-[#10324E] cursor-pointer"
               >
                 Pubblica assegnazioni sul Tableau
               </button>
@@ -165,7 +165,7 @@ export function AdminTablesTab({ tables, guests, onRefresh }: AdminTablesTabProp
             value={nome}
             onChange={(e) => setNome(e.target.value)}
             placeholder="Nome tavolo (es. Tavolo Kroton)"
-            className="px-3.5 py-2 border border-[#CDB88E] bg-[#F8F2E4] text-sm"
+            className="px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm"
           />
           <input
             type="text"
@@ -173,7 +173,7 @@ export function AdminTablesTab({ tables, guests, onRefresh }: AdminTablesTabProp
             value={sottotitolo}
             onChange={(e) => setSottotitolo(e.target.value)}
             placeholder="Sottotitolo (es. Magna Grecia)"
-            className="px-3.5 py-2 border border-[#CDB88E] bg-[#F8F2E4] text-sm"
+            className="px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm"
           />
           <input
             type="number"
@@ -182,7 +182,7 @@ export function AdminTablesTab({ tables, guests, onRefresh }: AdminTablesTabProp
             value={capienza}
             onChange={(e) => setCapienza(Number(e.target.value))}
             aria-label="Capienza tavolo"
-            className="px-3.5 py-2 border border-[#CDB88E] bg-[#F8F2E4] text-sm tabular-nums"
+            className="px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm tabular-nums"
           />
           <input
             type="number"
@@ -191,7 +191,7 @@ export function AdminTablesTab({ tables, guests, onRefresh }: AdminTablesTabProp
             value={ordine}
             onChange={(e) => setOrdine(Number(e.target.value))}
             aria-label="Ordine di visualizzazione"
-            className="px-3.5 py-2 border border-[#CDB88E] bg-[#F8F2E4] text-sm tabular-nums"
+            className="px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm tabular-nums"
           />
         </div>
 
@@ -202,14 +202,14 @@ export function AdminTablesTab({ tables, guests, onRefresh }: AdminTablesTabProp
             value={descrizione}
             onChange={(e) => setDescrizione(e.target.value)}
             placeholder="Breve descrizione poetica del nome scelto..."
-            className="flex-1 px-3.5 py-2 border border-[#CDB88E] bg-[#F8F2E4] text-sm"
+            className="flex-1 px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm"
           />
           <div className="flex gap-2">
             {editing && (
               <button
                 type="button"
                 onClick={resetForm}
-                className="px-4 py-2 border border-[#CDB88E] text-sm text-[#4E4536] cursor-pointer"
+                className="px-4 py-2 rounded-full border border-[#CDB88E] text-sm text-[#4E4536] cursor-pointer"
               >
                 Annulla
               </button>
@@ -217,7 +217,7 @@ export function AdminTablesTab({ tables, guests, onRefresh }: AdminTablesTabProp
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 px-5 py-2 bg-[#2E4420] text-white text-sm font-medium hover:bg-[#213217] disabled:opacity-60 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#2E4420] text-white text-sm font-medium hover:bg-[#213217] disabled:opacity-60 cursor-pointer whitespace-nowrap"
             >
               <Plus className="w-4 h-4" />
               <span>{editing ? 'Aggiorna' : 'Aggiungi'}</span>
@@ -240,7 +240,7 @@ export function AdminTablesTab({ tables, guests, onRefresh }: AdminTablesTabProp
           return (
             <article
               key={table.id}
-              className="bg-white border border-[#CDB88E] p-6 flex flex-col"
+              className="bg-white border border-[#CDB88E] rounded-2xl shadow-sm p-6 flex flex-col"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -257,7 +257,7 @@ export function AdminTablesTab({ tables, guests, onRefresh }: AdminTablesTabProp
                     type="button"
                     aria-label={`Modifica ${table.nome}`}
                     onClick={() => startEdit(table)}
-                    className="p-1.5 text-[#4E4536] hover:text-[#194B73] cursor-pointer"
+                    className="p-1.5 rounded-full text-[#4E4536] hover:bg-[#EAF0F5] hover:text-[#194B73] cursor-pointer transition-colors"
                   >
                     <Pencil className="w-4 h-4" />
                   </button>
@@ -265,7 +265,7 @@ export function AdminTablesTab({ tables, guests, onRefresh }: AdminTablesTabProp
                     type="button"
                     aria-label={`Elimina ${table.nome}`}
                     onClick={() => handleDelete(table.id)}
-                    className="p-1.5 text-[#4E4536] hover:text-[#9E2118] cursor-pointer"
+                    className="p-1.5 rounded-full text-[#4E4536] hover:bg-[#F9EBE8] hover:text-[#9E2118] cursor-pointer transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

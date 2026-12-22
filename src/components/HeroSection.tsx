@@ -91,13 +91,13 @@ export function HeroSection() {
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link
               to="/matrimonio"
-              className="inline-flex items-center justify-center px-7 py-3 bg-[#C48F1A] text-[#10324E] text-sm font-bold tracking-wide hover:bg-[#D8A42E] transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center px-7 py-3 rounded-full bg-[#C48F1A] text-[#10324E] text-sm font-bold tracking-wide hover:bg-[#D8A42E] transition-colors whitespace-nowrap shadow-sm"
             >
               Scopri il nostro giorno
             </Link>
             <Link
               to="/rsvp"
-              className="inline-flex items-center justify-center px-7 py-3 bg-[#2E4420] text-[#F8F2E4] border border-[#F3D27A]/50 text-sm font-semibold tracking-wide hover:bg-[#213217] transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center px-7 py-3 rounded-full bg-[#2E4420] text-[#F8F2E4] border border-[#F3D27A]/50 text-sm font-semibold tracking-wide hover:bg-[#213217] transition-colors whitespace-nowrap shadow-sm"
             >
               Conferma la presenza
             </Link>

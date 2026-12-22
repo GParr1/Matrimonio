@@ -1,7 +1,28 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
-import firebaseConfig from '../../firebase-applet-config.json';
+import defaultFirebaseConfig from '../../firebase-applet-config.json';
+
+const firebaseConfig = {
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID?.trim() || defaultFirebaseConfig.projectId,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID?.trim() || defaultFirebaseConfig.appId,
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY?.trim() || defaultFirebaseConfig.apiKey,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN?.trim() || defaultFirebaseConfig.authDomain,
+  firestoreDatabaseId:
+    import.meta.env.VITE_FIRESTORE_DATABASE_ID?.trim() || defaultFirebaseConfig.firestoreDatabaseId,
+  storageBucket:
+    import.meta.env.VITE_FIREBASE_STORAGE_BUCKET?.trim() || defaultFirebaseConfig.storageBucket,
+  messagingSenderId:
+    import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID?.trim() ||
+    defaultFirebaseConfig.messagingSenderId,
+  measurementId:
+    import.meta.env.VITE_FIREBASE_MEASUREMENT_ID?.trim() || defaultFirebaseConfig.measurementId,
+  oAuthClientId:
+    import.meta.env.VITE_FIREBASE_OAUTH_CLIENT_ID?.trim() || defaultFirebaseConfig.oAuthClientId,
+  recaptchaSiteKey:
+    import.meta.env.VITE_FIREBASE_RECAPTCHA_SITE_KEY?.trim() ||
+    defaultFirebaseConfig.recaptchaSiteKey,
+};
 
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
@@ -13,7 +34,10 @@ export const db = configuredDbId ? getFirestore(app, configuredDbId) : getFirest
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
-export const ADMIN_EMAIL_ALLOWLIST = ['giovanni.parrone89@gmail.com'] as const;
+const configuredAdminEmail = import.meta.env.VITE_ADMIN_EMAIL?.trim().toLowerCase();
+export const ADMIN_EMAIL_ALLOWLIST: readonly string[] = configuredAdminEmail
+  ? [configuredAdminEmail]
+  : ['giovanni.parrone89@gmail.com'];
 
 export enum OperationType {
   CREATE = 'create',

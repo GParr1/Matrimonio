@@ -39,7 +39,7 @@ export default function AdminLogin() {
 
   return (
     <div className="min-h-screen bg-[#10324E] text-[#1F1B14] flex flex-col justify-center items-center px-6 py-12">
-      <div className="w-full max-w-md bg-[#FCF9F1] border-2 border-[#C48F1A] overflow-hidden">
+      <div className="w-full max-w-md bg-[#FCF9F1] border-2 border-[#C48F1A] rounded-3xl shadow-2xl overflow-hidden">
         <div className="bg-[#194B73] text-center px-8 py-7 border-b-2 border-[#C48F1A]">
           <OliveSprigMark className="w-14 h-5 text-[#F3D27A] mx-auto mb-3" />
           <p className="font-classical text-[11px] font-semibold tracking-[0.22em] uppercase text-[#F3D27A]">
@@ -57,7 +57,7 @@ export default function AdminLogin() {
           {error && (
             <div
               role="alert"
-              className="mb-5 flex items-start gap-2.5 p-3.5 bg-[#F9EBE8] border border-[#9E2118] text-[#9E2118] text-xs font-medium"
+              className="mb-5 flex items-start gap-2.5 p-3.5 rounded-2xl bg-[#F9EBE8] border border-[#9E2118] text-[#9E2118] text-xs font-medium"
             >
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span>{error}</span>
@@ -79,7 +79,7 @@ export default function AdminLogin() {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-white border border-[#CDB88E] text-sm focus:border-[#194B73] focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#CDB88E] text-sm focus:border-[#194B73] focus:outline-none"
               />
             </div>
 
@@ -97,14 +97,14 @@ export default function AdminLogin() {
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-white border border-[#CDB88E] text-sm focus:border-[#194B73] focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#CDB88E] text-sm focus:border-[#194B73] focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 bg-[#2E4420] hover:bg-[#213217] disabled:opacity-60 text-white text-sm font-semibold tracking-wider uppercase transition-colors cursor-pointer"
+              className="w-full py-3 rounded-full bg-[#2E4420] hover:bg-[#213217] disabled:opacity-60 text-white text-sm font-semibold tracking-wider uppercase transition-colors cursor-pointer"
             >
               {loading ? 'Accesso in corso...' : 'Accedi'}
             </button>
@@ -120,7 +120,7 @@ export default function AdminLogin() {
             type="button"
             disabled={loading}
             onClick={handleGoogleLogin}
-            className="w-full py-2.5 px-4 bg-[#C48F1A] hover:bg-[#F3D27A] text-[#10324E] text-sm font-bold transition-colors cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-full bg-[#C48F1A] hover:bg-[#F3D27A] text-[#10324E] text-sm font-bold transition-colors cursor-pointer"
           >
             Continua con Google
           </button>

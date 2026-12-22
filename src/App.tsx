@@ -13,6 +13,7 @@ const GalleryPage = lazy(() => import('./pages/GalleryPage'));
 const GiftPage = lazy(() => import('./pages/GiftPage'));
 const ContactsPage = lazy(() => import('./pages/ContactsPage'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const WeddingAssistantWidget = lazy(() => import('./components/WeddingAssistantWidget'));
 
 export default function App() {
   return (
@@ -39,6 +40,9 @@ export default function App() {
               <Route path="/admin" element={<AdminDashboard />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+          </Suspense>
+          <Suspense fallback={null}>
+            <WeddingAssistantWidget />
           </Suspense>
         </BrowserRouter>
       </InviteProvider>

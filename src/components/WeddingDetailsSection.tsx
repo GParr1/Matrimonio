@@ -34,7 +34,7 @@ export function WeddingDetailsSection() {
             return (
               <article
                 key={luogo.momento}
-                className="flex flex-col bg-[#FCF9F1] border-2 border-[#C48F1A] overflow-hidden"
+                className="flex flex-col bg-[#FCF9F1] border-2 border-[#C48F1A] rounded-3xl shadow-sm overflow-hidden"
               >
                 <div className={`${headerBg} text-[#F8F2E4] px-6 py-4 flex items-center justify-between gap-3`}>
                   <span className="font-classical text-xs tracking-[0.2em] uppercase text-[#F3D27A]">
@@ -77,7 +77,7 @@ export function WeddingDetailsSection() {
                       href={luogo.mapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`inline-flex items-center gap-2 px-5 py-2.5 text-white text-sm font-semibold transition-colors whitespace-nowrap ${btnBg}`}
+                      className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-white text-sm font-semibold transition-colors whitespace-nowrap ${btnBg}`}
                     >
                       <span>Apri su Google Maps</span>
                       <ExternalLink className="w-4 h-4" aria-hidden="true" />
@@ -90,7 +90,7 @@ export function WeddingDetailsSection() {
         </div>
 
         {/* Programma Orario su banda Oro & Agrumi */}
-        <div className="mt-16 bg-[#F2E3BA] border-2 border-[#C48F1A] p-7 sm:p-10">
+        <div className="mt-16 bg-[#F2E3BA] border-2 border-[#C48F1A] rounded-3xl shadow-sm p-7 sm:p-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#C48F1A]/60">
             <div>
               <p className="font-classical text-xs font-medium tracking-[0.22em] uppercase text-[#6B4A08]">
