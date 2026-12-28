@@ -68,28 +68,86 @@ function buildDefaultWelcomeMessage(nome: string, tipo: InvitationType, haBnB: b
     : base;
 }
 
-function parseCsvLine(line: string, sep: string): string[] {
-  const out: string[] = [];
-  let cur = '';
+function countOutsideQuotes(line: string, sep: string): number {
+  let count = 0;
   let inQuotes = false;
   for (let i = 0; i < line.length; i++) {
     const ch = line[i];
     if (ch === '"') {
-      if (inQuotes && line[i + 1] === '"') {
+      if (inQuotes && line[i + 1] === '"') i++;
+      else inQuotes = !inQuotes;
+    } else if (ch === sep && !inQuotes) {
+      count++;
+    }
+  }
+  return count;
+}
+
+function detectCsvSeparator(text: string): string {
+  const sampleLines = text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .slice(0, 5);
+  let semi = 0;
+  let comma = 0;
+  for (const line of sampleLines) {
+    semi += countOutsideQuotes(line, ';');
+    comma += countOutsideQuotes(line, ',');
+  }
+  return semi >= comma ? ';' : ',';
+}
+
+function parseCsvRows(text: string, sep: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cur = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"') {
+      if (inQuotes && text[i + 1] === '"') {
         cur += '"';
         i++;
       } else {
         inQuotes = !inQuotes;
       }
     } else if (ch === sep && !inQuotes) {
-      out.push(cur.trim());
+      row.push(cur.trim());
+      cur = '';
+    } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(cur.trim());
+      if (row.some((cell) => cell.length > 0)) {
+        rows.push(row);
+      }
+      row = [];
       cur = '';
     } else {
       cur += ch;
     }
   }
-  out.push(cur.trim());
-  return out;
+
+  row.push(cur.trim());
+  if (row.some((cell) => cell.length > 0)) {
+    rows.push(row);
+  }
+  return rows;
+}
+
+async function readCsvTextWithFallback(file: File): Promise<string | null> {
+  const buffer = await file.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  // Riconosce eventuali file binari .xlsx (zip header "PK\x03\x04") caricati per errore
+  if (bytes.length >= 2 && bytes[0] === 0x50 && bytes[1] === 0x4b) {
+    return null;
+  }
+  const utf8 = new TextDecoder('utf-8').decode(bytes);
+  if (utf8.includes('\uFFFD')) {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+  return utf8;
 }
 
 function parseYesNo(raw: string | undefined): boolean {
@@ -424,21 +482,28 @@ export function AdminInvitationsTab({
     setSaving(true);
     setFeedback('');
     try {
-      const text = await file.text();
-      const rawLines = text
-        .replace(/^\uFEFF/, '')
-        .split(/\r?\n/)
-        .filter((l) => l.trim().length > 0)
-        .slice(0, 505);
+      const decoded = await readCsvTextWithFallback(file);
+      if (decoded === null) {
+        setFeedback(
+          'Hai selezionato un file Excel binario (.xlsx). Salvalo prima come “CSV UTF-8 (.csv)” da Excel (File → Salva con nome) e ricaricalo qui.'
+        );
+        return;
+      }
 
-      if (rawLines.length === 0) {
+      const cleanedText = decoded.replace(/^\uFEFF/, '');
+      if (!cleanedText.trim()) {
         setFeedback('Il file CSV è vuoto.');
         return;
       }
 
-      // Rileva separatore (; oppure ,)
-      const sep = rawLines.slice(0, 5).some((l) => l.includes(';')) ? ';' : ',';
-      const parsedRows = rawLines.map((l) => parseCsvLine(l, sep));
+      // Rileva separatore (; oppure ,) contando le occorrenze fuori dalle virgolette
+      const sep = detectCsvSeparator(cleanedText);
+      const parsedRows = parseCsvRows(cleanedText, sep).slice(0, 505);
+
+      if (parsedRows.length === 0) {
+        setFeedback('Il file CSV è vuoto.');
+        return;
+      }
 
       // Controlla se è il nuovo modello CSV con intestazioni esplicite o l'export diretto dell'Excel originale
       let isTemplateMode = false;
@@ -477,11 +542,24 @@ export function AdminInvitationsTab({
         invitations.map((i) => [i.nomeVisualizzato.trim().toLowerCase(), i])
       );
 
-      let addedCount = 0;
-      let updatedCount = 0;
+      interface PendingWrite {
+        rowNum: number;
+        rawName: string;
+        cleanCode: string;
+        isUpdate: boolean;
+        payload: Omit<Invitation, 'id'>;
+      }
+
+      const seenCsvCodes = new Set<string>();
+      const duplicateNotices: string[] = [];
+      const errorNotices: string[] = [];
+      const writesByCode = new Map<string, PendingWrite>();
+      const originalDbCodes = new Set(invitations.map((i) => i.codice.toUpperCase()));
+      let skippedCount = 0;
       const maxRows = Math.min(parsedRows.length, 500 + (headerIdx >= 0 ? headerIdx + 1 : 0));
 
       for (let i = isTemplateMode ? headerIdx + 1 : 0; i < maxRows; i++) {
+        const rowNum = i + 1;
         const parts = parsedRows[i];
         const joinedLower = parts.join(' ').toLowerCase();
 
@@ -497,12 +575,16 @@ export function AdminInvitationsTab({
             (parts[1] || '').trim() === '' ||
             /^\d+$/.test((parts[1] || '').trim()))
         ) {
+          skippedCount++;
           continue;
         }
 
         const rawBomb = isTemplateMode ? parts[colMap.bomboniere] : parts[0];
         const rawName = (isTemplateMode ? parts[colMap.nome] : parts[1])?.trim() || '';
-        if (rawName.length < 2) continue;
+        if (rawName.length < 2) {
+          skippedCount++;
+          continue;
+        }
 
         const rawAdulti = isTemplateMode ? parts[colMap.adulti] : parts[2];
         const rawBambini = isTemplateMode ? parts[colMap.bambini] : parts[3];
@@ -522,7 +604,8 @@ export function AdminInvitationsTab({
           ? clampInt(parsedAdulti.count || 1, 0, 20)
           : clampInt(1 + parsedAdulti.count, 1, 20);
         const totalBambini = clampInt(parsedBambini.count, 0, 20);
-        const totalBomb = rawBomb && /^\d+$/.test(rawBomb.trim()) ? clampInt(Number(rawBomb.trim()), 0, 20) : 1;
+        const totalBomb =
+          rawBomb && /^\d+$/.test(rawBomb.trim()) ? clampInt(Number(rawBomb.trim()), 0, 20) : 1;
 
         const memberNotes = [rawMembers, parsedAdulti.text, parsedBambini.text]
           .filter(Boolean)
@@ -536,11 +619,15 @@ export function AdminInvitationsTab({
         const eligibleBnb = parseYesNo(rawBnbFlag) || Boolean(rawBnbName);
         const provisional = parseProvisional(rawConf);
 
-        // Riconosce eventuali record già esistenti (per codice oppure per nome famiglia esatto) per evitare duplicati
+        // Regola anti-duplicato:
+        // - se nel CSV è indicato un codice esplicito (>= 3 caratteri), abbina SOLO per codice
+        //   (così due omonimi con codici diversi non si sovrascrivono mai)
+        // - se il codice è vuoto, abbina per nome famiglia
         const providedCode = rawCode ? normalizeInviteCode(rawCode) : '';
         const existingRecord =
-          (providedCode.length >= 3 ? existingByCode.get(providedCode) : undefined) ||
-          existingByName.get(rawName.toLowerCase());
+          providedCode.length >= 3
+            ? existingByCode.get(providedCode)
+            : existingByName.get(rawName.toLowerCase());
 
         // Cerca corrispondenza automatica con una struttura B&B già salvata
         let matchedBnbId = existingRecord?.haBnB && eligibleBnb ? (existingRecord.bnbId || '') : '';
@@ -559,6 +646,11 @@ export function AdminInvitationsTab({
             cleanCode = generateRandomCode(rawName);
           } while (existingCodes.has(cleanCode));
         }
+
+        if (seenCsvCodes.has(cleanCode)) {
+          duplicateNotices.push(`riga ${rowNum}: ${rawName} (${cleanCode})`);
+        }
+        seenCsvCodes.add(cleanCode);
         existingCodes.add(cleanCode);
 
         const welcomeMessage = (rawMsg || '').trim()
@@ -579,33 +671,83 @@ export function AdminInvitationsTab({
           numeroOspitiStimati: clampInt(totalPeople, 0, 30),
           haBnB: eligibleBnb,
           bnbId: eligibleBnb ? matchedBnbId : '',
-          nomeBnbRichiesto: eligibleBnb ? (rawBnbName || existingRecord?.nomeBnbRichiesto || '').slice(0, 140) : '',
+          nomeBnbRichiesto: eligibleBnb
+            ? (rawBnbName || existingRecord?.nomeBnbRichiesto || '').slice(0, 140)
+            : '',
           messaggioBenvenuto: welcomeMessage,
           noteBnb: eligibleBnb ? (existingRecord?.noteBnb || '') : '',
           confermato: existingRecord?.confermato ?? false,
           dataCreazione: existingRecord?.dataCreazione ?? new Date().toISOString(),
         };
 
-        if (existingRecord) {
-          await updateDoc(doc(db, 'invitations', cleanCode), nextPayload);
-          updatedCount++;
-        } else {
-          await setDoc(doc(db, 'invitations', cleanCode), nextPayload);
-          addedCount++;
-        }
+        writesByCode.set(cleanCode, {
+          rowNum,
+          rawName,
+          cleanCode,
+          isUpdate: originalDbCodes.has(cleanCode),
+          payload: nextPayload,
+        });
 
         const savedRecord: Invitation = { id: cleanCode, ...nextPayload };
         existingByCode.set(cleanCode, savedRecord);
-        existingByName.set(rawName.toLowerCase(), savedRecord);
+        if (providedCode.length < 3) {
+          existingByName.set(rawName.toLowerCase(), savedRecord);
+        }
       }
 
-      const imported = addedCount + updatedCount;
+      // Esegue le scritture deduplicate in blocchi da 10 con isolamento errori per singola riga
+      // (una riga problematica non blocca mai tutte le successive)
+      const writes = Array.from(writesByCode.values());
+      let addedCount = 0;
+      let updatedCount = 0;
+      const BATCH_SIZE = 10;
+
+      for (let start = 0; start < writes.length; start += BATCH_SIZE) {
+        const chunk = writes.slice(start, start + BATCH_SIZE);
+        await Promise.all(
+          chunk.map(async (item) => {
+            try {
+              if (item.isUpdate) {
+                await updateDoc(doc(db, 'invitations', item.cleanCode), item.payload);
+                updatedCount++;
+              } else {
+                await setDoc(doc(db, 'invitations', item.cleanCode), item.payload);
+                addedCount++;
+              }
+            } catch (rowErr) {
+              const reason = rowErr instanceof Error ? rowErr.message : 'errore scrittura';
+              errorNotices.push(`riga ${item.rowNum} (${item.rawName} / ${item.cleanCode}): ${reason}`);
+            }
+          })
+        );
+      }
+
       await onRefresh();
-      setFeedback(
-        imported > 0
-          ? `Importazione completata (${isTemplateMode ? 'formato Modello CSV' : 'formato Excel originale'}): ${addedCount} nuove famiglie aggiunte e ${updatedCount} già presenti aggiornate senza duplicati.`
-          : 'Nessuna riga valida trovata nel CSV. Usa il pulsante “Modello CSV” per controllare le colonne.'
-      );
+      const totalImported = addedCount + updatedCount;
+      if (totalImported === 0 && errorNotices.length === 0) {
+        setFeedback(
+          'Nessuna riga valida trovata nel CSV. Usa il pulsante “Modello CSV” per controllare le colonne.'
+        );
+        return;
+      }
+
+      const reportLines: string[] = [
+        `Importazione completata (${isTemplateMode ? 'formato Modello CSV' : 'formato Excel originale'}, separatore “${sep}”): ${addedCount} nuove famiglie aggiunte e ${updatedCount} aggiornate.`,
+      ];
+      if (duplicateNotices.length > 0) {
+        reportLines.push(
+          `Codici duplicati nello stesso CSV (la riga successiva ha sovrascritto la precedente): ${duplicateNotices.slice(0, 8).join(', ')}${duplicateNotices.length > 8 ? ` (+ altri ${duplicateNotices.length - 8})` : ''}.`
+        );
+      }
+      if (skippedCount > 0) {
+        reportLines.push(`Righe vuote/intestazione saltate: ${skippedCount}.`);
+      }
+      if (errorNotices.length > 0) {
+        reportLines.push(
+          `Righe non salvate (${errorNotices.length}): ${errorNotices.slice(0, 5).join(' · ')}${errorNotices.length > 5 ? ` (+ altri ${errorNotices.length - 5})` : ''}.`
+        );
+      }
+      setFeedback(reportLines.join('\n'));
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, 'invitations');
     } finally {
@@ -727,7 +869,7 @@ export function AdminInvitationsTab({
         </div>
 
         {feedback && (
-          <div className="p-3 rounded-xl bg-[#EDF2E8] border border-[#2E4420]/40 text-[#213217] text-xs font-medium">
+          <div className="p-3.5 rounded-xl bg-[#EDF2E8] border border-[#2E4420]/40 text-[#213217] text-xs font-medium whitespace-pre-line">
             {feedback}
           </div>
         )}
