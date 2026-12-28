@@ -50,7 +50,8 @@ export const WEDDING_CONFIG = {
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Chiesa+di+San+Domenico+Lamezia+Terme+CZ',
       immagine: WEDDING_IMAGES.ceremony,
-      didascaliaFigura: '',
+      didascaliaFigura:
+        'Fig. 01 — Chiesa di San Domenico (Nicastro, Lamezia Terme), interpretata nel tema Echi di Magna Grecia',
     },
     {
       momento: 'Il Ricevimento',
@@ -58,11 +59,12 @@ export const WEDDING_CONFIG = {
       nome: 'Tenuta Balzano',
       indirizzo: 'Contrada Balzano, Maida (CZ)',
       descrizione:
-        'Dimora storica del Settecento immersa nelle colline di Maida tra uliveti secolari, giardini panoramici. Qui brinderemo tra ceramiche blu, limoni, zagara e sapori autentici di Calabria.',
+        'Dimora storica del Settecento immersa nelle colline di Maida tra uliveti secolari, giardini panoramici e la luminosa Sala Cristal. Qui brinderemo tra ceramiche blu, limoni, zagara e sapori autentici di Calabria.',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Tenuta+Balzano+Maida+CZ',
       immagine: WEDDING_IMAGES.reception,
-      didascaliaFigura: '',
+      didascaliaFigura:
+        'Fig. 02 — Tenuta Balzano e la Sala Cristal tra gli ulivi di Maida, vestiti nel tema Echi di Magna Grecia',
     },
   ] as VenueDetail[],
 
@@ -70,7 +72,7 @@ export const WEDDING_CONFIG = {
     { ora: '15:45', voce: 'Accoglienza sul sagrato della Chiesa di San Domenico a Nicastro' },
     { ora: '16:00', voce: 'Celebrazione del Matrimonio a Lamezia Terme' },
     { ora: '18:00', voce: 'Aperitivo di benvenuto nei giardini di Tenuta Balzano, Maida' },
-    { ora: '19:30', voce: 'Cena nuziale tra profumi ed echi della Magna Grecia' },
+    { ora: '19:30', voce: 'Cena nuziale in Sala Cristal tra profumi ed echi della Magna Grecia' },
     { ora: '22:30', voce: 'Taglio della torta sotto gli ulivi illuminati' },
     { ora: '23:00', voce: 'Musica dal vivo e brindisi fino a tarda notte' },
   ],
@@ -224,7 +226,7 @@ export const CURATED_GALLERY_PHOTOS: GalleryPhoto[] = [
   {
     id: 'editorial-3',
     url: WEDDING_IMAGES.reception,
-    didascalia: 'Tenuta Balzano tra gli uliveti secolari di Maida',
+    didascalia: 'Tenuta Balzano e Sala Cristal tra gli uliveti secolari di Maida',
     autore: 'Echi di Magna Grecia',
     categoria: 'luoghi',
     approvata: true,

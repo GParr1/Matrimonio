@@ -65,6 +65,9 @@ export default function HomePage() {
                 className="w-full h-full object-cover"
               />
             </div>
+            <figcaption className="mt-2.5 text-center font-serif italic text-xs text-[#F3D27A]">
+              Ispirazione centrotavola · Ceramica blu, agrumi di Calabria e peperoncino
+            </figcaption>
           </figure>
         </div>
       </section>

@@ -52,12 +52,12 @@ jobs:
 
       - name: Controllo tipi TypeScript
         run: npm run lint
-#
-#      - name: ESLint
-#        run: npm run lint:eslint
-#
-#      - name: Test automatici (Vitest)
-#        run: npm run test
+
+      - name: ESLint
+        run: npm run lint:eslint
+
+      - name: Test automatici (Vitest)
+        run: npm run test
 
       - name: Build di produzione
         run: npm run build
