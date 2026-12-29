@@ -42,28 +42,38 @@ describe('detectLanguage', () => {
   });
 });
 
-describe('buildSmartReply — casi B&B, ringraziamenti e sicurezza URL', () => {
-  it('gestisce tutti e 4 i casi B&B', async () => {
-    // 1. Senza codice
+describe('buildSmartReply — B&B privacy, navetta, foto e sicurezza URL', () => {
+  it('rispetta la privacy sul B&B per chi non ha un B&B offerto', async () => {
+    // 1. Senza codice: NON deve accennare a ospitalità offerta/inclusa
     const noCode = await buildSmartReply('Consigli bnb?', null, null, 'it');
     expect(noCode.reply.text).toMatch(/centro storico/i);
+    expect(noCode.reply.text).not.toMatch(/inclus[oa]|offert[oa]|non è previsto/i);
     expect(noCode.reply.links?.some((l) => l.action === 'open_invite_modal')).toBe(true);
 
-    // 2. Codice senza B&B incluso
+    // 2. Codice senza B&B: NON deve accennare a ospitalità offerta/inclusa
     const noBnb = await buildSmartReply('Dove si trova il mio bnb?', baseInvitation, null, 'it');
-    expect(noBnb.reply.text).toContain('FAM-TEST27');
-    expect(noBnb.reply.text).toMatch(/non è previsto un B&B incluso/i);
+    expect(noBnb.reply.text).toMatch(/centro storico/i);
+    expect(noBnb.reply.text).not.toMatch(/inclus[oa]|offert[oa]|non è previsto/i);
 
-    // 3. Codice con B&B incluso ma non assegnato
+    // English & Spanish privacy checks
+    const enNoBnb = await buildSmartReply('Where should I stay?', baseInvitation, null, 'en');
+    expect(enNoBnb.reply.text).not.toMatch(/included|offered|not included/i);
+
+    const esNoBnb = await buildSmartReply('¿Dónde dormir?', baseInvitation, null, 'es');
+    expect(esNoBnb.reply.text).not.toMatch(/incluido|por nuestra cuenta|no hay un b&b/i);
+  });
+
+  it('informa chi ha il B&B sulla notte offerta, prolungamento diretto e navetta', async () => {
     const unassigned = await buildSmartReply(
       'Dove dormo?',
       { ...baseInvitation, haBnB: true },
       null,
       'it'
     );
-    expect(unassigned.reply.text).toMatch(/ancora essere assegnato/i);
+    expect(unassigned.reply.text).toMatch(/offerta da noi/i);
+    expect(unassigned.reply.text).toMatch(/prolungare il soggiorno/i);
+    expect(unassigned.reply.text).toMatch(/navetta/i);
 
-    // 4. Codice con B&B assegnato
     const assigned = await buildSmartReply(
       'Where is my bnb?',
       { ...baseInvitation, haBnB: true, bnbId: sampleBnb.id },
@@ -72,21 +82,53 @@ describe('buildSmartReply — casi B&B, ringraziamenti e sicurezza URL', () => {
     );
     expect(assigned.lang).toBe('en');
     expect(assigned.reply.text).toContain('B&B Ulivi Antichi');
+    expect(assigned.reply.text).toMatch(/offered by us/i);
+    expect(assigned.reply.text).toMatch(/extend directly/i);
+    expect(assigned.reply.text).toMatch(/shuttle/i);
     expect(assigned.reply.links?.some((l) => l.href === sampleBnb.mapsUrl)).toBe(true);
+  });
+
+  it('spiega la navetta tra chiesa e ricevimento, citando il B&B solo a chi ne ha diritto', async () => {
+    const withoutBnb = await buildSmartReply(
+      'Come mi sposto dalla chiesa al ricevimento?',
+      baseInvitation,
+      null,
+      'it'
+    );
+    expect(withoutBnb.reply.text).toMatch(/navetta/i);
+    expect(withoutBnb.reply.text).toMatch(/Tenuta Balzano/i);
+    expect(withoutBnb.reply.text).not.toMatch(/B&B/i);
+
+    const withBnb = await buildSmartReply(
+      'C’è una navetta dalla chiesa al ricevimento?',
+      { ...baseInvitation, haBnB: true },
+      sampleBnb,
+      'it'
+    );
+    expect(withBnb.reply.text).toMatch(/navetta/i);
+    expect(withBnb.reply.text).toMatch(/B&B/i);
+  });
+
+  it('non espone link diretti alla cartella Google Drive nella risposta sulle foto', async () => {
+    const photoRes = await buildSmartReply('Come carico le foto?', baseInvitation, null, 'it');
+    expect(photoRes.reply.text).toMatch(/Galleria/i);
+    expect(photoRes.reply.text).not.toMatch(/Google Drive/i);
+    expect(photoRes.reply.links?.some((l) => (l.href || '').includes('drive.google.com'))).toBe(false);
+    expect(photoRes.reply.links?.some((l) => l.to === '/galleria')).toBe(true);
   });
 
   it('risponde con un saluto di chiusura quando l’utente ringrazia', async () => {
     const itRes = await buildSmartReply('Grazie mille, tutto chiaro!', baseInvitation, null, 'it');
     expect(itRes.lang).toBe('it');
-    expect(itRes.reply.text).toMatch(/Grazie a te/i);
+    expect(itRes.reply.text).toMatch(/piacere/i);
 
     const enRes = await buildSmartReply('Thanks a lot!', null, null, 'en');
     expect(enRes.lang).toBe('en');
-    expect(enRes.reply.text).toMatch(/Thank you/i);
+    expect(enRes.reply.text).toMatch(/Happy to help/i);
 
     const esRes = await buildSmartReply('¡Muchas gracias!', null, null, 'es');
     expect(esRes.lang).toBe('es');
-    expect(esRes.reply.text).toMatch(/Gracias a ti/i);
+    expect(esRes.reply.text).toMatch(/Encantado/i);
   });
 
   it('evita falsi positivi di parole corte (es. hotel non scatta meteo per "hot")', async () => {

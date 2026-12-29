@@ -1,6 +1,7 @@
 import type { DietaryPreference, GalleryPhoto, Invitation, VenueDetail, WeddingTable } from '../types/wedding';
 
 import heroWebp from '../assets/images/echi_hero_backdrop.webp';
+import heroMobileWebp from '../assets/images/echi_hero_backdrop_mobile.webp';
 import ceremonyWebp from '../assets/images/echi_san_domenico.webp';
 import receptionWebp from '../assets/images/echi_tenuta_balzano.webp';
 import centerpieceWebp from '../assets/images/echi_centrotavola.webp';
@@ -9,6 +10,7 @@ import calabriaCoastWebp from '../assets/images/gallery_calabria_coast.webp';
 
 export const WEDDING_IMAGES = {
   hero: heroWebp,
+  heroMobile: heroMobileWebp,
   ceremony: ceremonyWebp,
   reception: receptionWebp,
   centerpiece: centerpieceWebp,
@@ -50,8 +52,7 @@ export const WEDDING_CONFIG = {
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Chiesa+di+San+Domenico+Lamezia+Terme+CZ',
       immagine: WEDDING_IMAGES.ceremony,
-      didascaliaFigura:
-        'Fig. 01 — Chiesa di San Domenico (Nicastro, Lamezia Terme), interpretata nel tema Echi di Magna Grecia',
+      didascaliaFigura: '',
     },
     {
       momento: 'Il Ricevimento',
@@ -59,12 +60,11 @@ export const WEDDING_CONFIG = {
       nome: 'Tenuta Balzano',
       indirizzo: 'Contrada Balzano, Maida (CZ)',
       descrizione:
-        'Dimora storica del Settecento immersa nelle colline di Maida tra uliveti secolari, giardini panoramici e la luminosa Sala Cristal. Qui brinderemo tra ceramiche blu, limoni, zagara e sapori autentici di Calabria.',
+        'Dimora storica del Settecento immersa nelle colline di Maida tra uliveti secolari, giardini panoramici e accoglienti sale. Qui brinderemo tra ceramiche blu, limoni, zagara e sapori autentici di Calabria.',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Tenuta+Balzano+Maida+CZ',
       immagine: WEDDING_IMAGES.reception,
-      didascaliaFigura:
-        'Fig. 02 — Tenuta Balzano e la Sala Cristal tra gli ulivi di Maida, vestiti nel tema Echi di Magna Grecia',
+      didascaliaFigura: '',
     },
   ] as VenueDetail[],
 
@@ -72,8 +72,8 @@ export const WEDDING_CONFIG = {
     { ora: '15:45', voce: 'Accoglienza sul sagrato della Chiesa di San Domenico a Nicastro' },
     { ora: '16:00', voce: 'Celebrazione del Matrimonio a Lamezia Terme' },
     { ora: '18:00', voce: 'Aperitivo di benvenuto nei giardini di Tenuta Balzano, Maida' },
-    { ora: '19:30', voce: 'Cena nuziale in Sala Cristal tra profumi ed echi della Magna Grecia' },
-    { ora: '22:30', voce: 'Taglio della torta sotto gli ulivi illuminati' },
+    { ora: '19:30', voce: 'Cena nuziale a Tenuta Balzano tra profumi ed echi della Magna Grecia' },
+    { ora: '22:30', voce: 'Taglio della torta' },
     { ora: '23:00', voce: 'Musica dal vivo e brindisi fino a tarda notte' },
   ],
 
@@ -104,13 +104,12 @@ export const WEDDING_CONFIG = {
       email: import.meta.env.VITE_BRIDE_EMAIL?.trim() || 'alma.matrimonio@example.com',
     },
   ],
-  // Cartella condivisa Google Drive gratuita per gli scatti degli invitati.
-  // Se pubblichi anche google-apps-script/DriveGalleryApi.gs, incolla l'URL /exec in VITE_DRIVE_APPS_SCRIPT_URL
-  // (o in driveAppsScriptUrl) per mostrare le foto nella griglia del sito con paginazione.
+  // Caricamento privato delle foto tramite google-apps-script/DriveGalleryApi.gs:
+  // imposta l'URL /exec in VITE_DRIVE_APPS_SCRIPT_URL. Gli invitati NON accedono mai direttamente a Drive.
   albumCondiviso: {
     titolo: 'Album Condiviso degli Invitati',
     descrizione:
-      'Caricate le vostre foto e i vostri video della giornata direttamente nella nostra cartella condivisa Google Drive: compariranno qui sul sito.',
+      'Caricate le vostre fotografie direttamente qui dal sito (JPG, PNG o WebP, massimo 5 MB per foto): saranno pubblicate subito e visibili a tutti gli invitati.',
     url: envDriveFolderUrl,
     driveFolderId: envDriveFolderId,
     driveAppsScriptUrl: envDriveAppsScriptUrl,
@@ -226,7 +225,7 @@ export const CURATED_GALLERY_PHOTOS: GalleryPhoto[] = [
   {
     id: 'editorial-3',
     url: WEDDING_IMAGES.reception,
-    didascalia: 'Tenuta Balzano e Sala Cristal tra gli uliveti secolari di Maida',
+    didascalia: 'Tenuta Balzano tra gli uliveti secolari di Maida',
     autore: 'Echi di Magna Grecia',
     categoria: 'luoghi',
     approvata: true,

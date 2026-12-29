@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "1.0",
+  "name": "Giovanni & Alma — Echi di Magna Grecia",
+  "description": "Sito ufficiale del matrimonio di Giovanni e Alma (9 Maggio 2027, Lamezia Terme e Maida, Calabria) con informazioni sulla cerimonia, ricevimento, RSVP, tableau mariage, galleria fotografica e contatti.",
+  "url": "https://matrimonio-dce46.web.app",
+  "language": "it",
+  "documentation": "https://matrimonio-dce46.web.app/llms.txt",
+  "sitemap": "https://matrimonio-dce46.web.app/sitemap.xml",
+  "resources": [
+    {
+      "id": "home",
+      "name": "Home",
+      "description": "Pagina principale con data, countdown e panoramica dell'evento.",
+      "url": "https://matrimonio-dce46.web.app/",
+      "type": "webpage"
+    },
+    {
+      "id": "wedding-details",
+      "name": "Il Nostro Matrimonio",
+      "description": "Luoghi, mappe e programma della giornata del 9 maggio 2027.",
+      "url": "https://matrimonio-dce46.web.app/matrimonio",
+      "type": "webpage"
+    },
+    {
+      "id": "rsvp",
+      "name": "RSVP",
+      "description": "Conferma presenza degli invitati tramite codice invito personale.",
+      "url": "https://matrimonio-dce46.web.app/rsvp",
+      "type": "webpage"
+    },
+    {
+      "id": "tableau",
+      "name": "Tableau Mariage",
+      "description": "Visualizzazione del tavolo assegnato agli invitati confermati.",
+      "url": "https://matrimonio-dce46.web.app/tableau",
+      "type": "webpage"
+    },
+    {
+      "id": "gallery",
+      "name": "Galleria Fotografica",
+      "description": "Galleria condivisa degli scatti del matrimonio.",
+      "url": "https://matrimonio-dce46.web.app/galleria",
+      "type": "webpage"
+    },
+    {
+      "id": "gift",
+      "name": "Regalo",
+      "description": "Informazioni per contribuire al viaggio di nozze.",
+      "url": "https://matrimonio-dce46.web.app/regalo",
+      "type": "webpage"
+    },
+    {
+      "id": "contacts",
+      "name": "Contatti",
+      "description": "Recapiti diretti degli sposi Giovanni e Alma.",
+      "url": "https://matrimonio-dce46.web.app/contatti",
+      "type": "webpage"
+    }
+  ]
+}

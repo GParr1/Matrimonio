@@ -25,6 +25,7 @@ export default defineConfig(() => {
             if (
               fileName.endsWith('.woff2') &&
               (fileName.includes('cormorant-garamond-latin-400-normal') ||
+                fileName.includes('cormorant-garamond-latin-400-italic') ||
                 fileName.includes('cormorant-garamond-latin-600-normal') ||
                 fileName.includes('manrope-latin-400-normal') ||
                 fileName.includes('cinzel-latin-500-normal'))
@@ -41,7 +42,7 @@ export default defineConfig(() => {
                 injectTo: 'head-prepend',
               });
             }
-            if (fileName.endsWith('.webp') && fileName.includes('echi_hero_backdrop')) {
+            if (fileName.endsWith('.webp') && fileName.includes('echi_hero_backdrop_mobile')) {
               tags.push({
                 tag: 'link',
                 attrs: {
@@ -49,6 +50,20 @@ export default defineConfig(() => {
                   as: 'image',
                   type: 'image/webp',
                   href: `/${fileName}`,
+                  media: '(max-width: 767px)',
+                  fetchpriority: 'high',
+                },
+                injectTo: 'head-prepend',
+              });
+            } else if (fileName.endsWith('.webp') && fileName.includes('echi_hero_backdrop')) {
+              tags.push({
+                tag: 'link',
+                attrs: {
+                  rel: 'preload',
+                  as: 'image',
+                  type: 'image/webp',
+                  href: `/${fileName}`,
+                  media: '(min-width: 768px)',
                   fetchpriority: 'high',
                 },
                 injectTo: 'head-prepend',

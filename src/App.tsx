@@ -1,10 +1,10 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { InviteProvider } from './context/InviteContext';
 import { InviteCodeModal } from './components/InviteCodeModal';
+import HomePage from './pages/HomePage';
 
-const HomePage = lazy(() => import('./pages/HomePage'));
 const WeddingPage = lazy(() => import('./pages/WeddingPage'));
 const RsvpPage = lazy(() => import('./pages/RsvpPage'));
 const BnbPage = lazy(() => import('./pages/BnbPage'));
@@ -15,11 +15,60 @@ const ContactsPage = lazy(() => import('./pages/ContactsPage'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 const WeddingAssistantWidget = lazy(() => import('./components/WeddingAssistantWidget'));
 
+function ScrollToTop() {
+  const { pathname, search } = useLocation();
+  const prevRouteRef = useRef(`${pathname}${search}`);
+
+  useEffect(() => {
+    const current = `${pathname}${search}`;
+    if (prevRouteRef.current !== current) {
+      prevRouteRef.current = current;
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+  }, [pathname, search]);
+
+  return null;
+}
+
+function DeferredAssistant() {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    const enable = () => {
+      if (!cancelled) setReady(true);
+    };
+
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(enable, { timeout: 1500 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(id);
+      };
+    }
+
+    const timer = window.setTimeout(enable, 900);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  if (!ready) return null;
+
+  return (
+    <Suspense fallback={null}>
+      <WeddingAssistantWidget />
+    </Suspense>
+  );
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
       <InviteProvider>
         <BrowserRouter>
+          <ScrollToTop />
           <InviteCodeModal />
           <Suspense
             fallback={
@@ -41,9 +90,7 @@ export default function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
-          <Suspense fallback={null}>
-            <WeddingAssistantWidget />
-          </Suspense>
+          <DeferredAssistant />
         </BrowserRouter>
       </InviteProvider>
     </ErrorBoundary>

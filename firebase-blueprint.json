@@ -244,7 +244,12 @@
         "storagePath": {
           "type": "string",
           "maxLength": 512,
-          "description": "Percorso su Firebase Storage"
+          "description": "Percorso opzionale di archiviazione"
+        },
+        "driveFileId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "ID privato del file su Google Drive (nessun accesso diretto alla cartella per gli invitati)"
         },
         "didascalia": {
           "type": "string",
@@ -255,6 +260,20 @@
           "type": "string",
           "maxLength": 120,
           "description": "Nome di chi ha caricato lo scatto"
+        },
+        "codiceInvito": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Codice invito dell'autore dello scatto"
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/jpeg", "image/png", "image/webp"],
+          "description": "Formato MIME validato"
+        },
+        "dimensioneBytes": {
+          "type": "integer",
+          "description": "Dimensione immagine in byte (massimo 5 MB)"
         },
         "categoria": {
           "type": "string",

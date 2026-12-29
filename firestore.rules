@@ -142,18 +142,47 @@ service cloud.firestore {
         ));
     }
 
+    function isExistingInvitation(code) {
+      return code is string
+        && code.size() >= 3
+        && code.size() <= 64
+        && code.matches('^[A-Z0-9_\\-]+$')
+        && exists(/databases/$(database)/documents/invitations/$(code));
+    }
+
     function isValidPhoto(data) {
-      let allowedKeys = ['url', 'storagePath', 'didascalia', 'autore', 'categoria', 'approvata', 'dataCaricamento'];
+      let allowedKeys = [
+        'url', 'storagePath', 'driveFileId', 'didascalia', 'autore',
+        'codiceInvito', 'mimeType', 'dimensioneBytes', 'categoria',
+        'approvata', 'dataCaricamento'
+      ];
       return data.keys().hasAll(['url', 'autore', 'categoria', 'approvata', 'dataCaricamento'])
         && data.keys().hasOnly(allowedKeys)
         && data.url is string && data.url.size() > 8 && data.url.size() <= 1024
         && (data.url.matches('^https://.*') || data.url.matches('^/src/assets/images/.*'))
         && isOptionalString(data, 'storagePath', 512)
+        && isOptionalString(data, 'driveFileId', 128)
         && isOptionalString(data, 'didascalia', 260)
         && data.autore is string && data.autore.size() >= 1 && data.autore.size() <= 120
+        && (
+          !('codiceInvito' in data)
+          || data.codiceInvito == ''
+          || (data.codiceInvito is string && data.codiceInvito.size() >= 3 && data.codiceInvito.size() <= 64 && data.codiceInvito.matches('^[A-Z0-9_\\-]+$'))
+        )
+        && (!('mimeType' in data) || data.mimeType in ['image/jpeg', 'image/png', 'image/webp'])
+        && isOptionalIntRange(data, 'dimensioneBytes', 1, 5242880)
         && data.categoria in ['sposi', 'luoghi', 'invitati', 'dettagli']
         && data.approvata is bool
         && data.dataCaricamento is string && data.dataCaricamento.size() > 0 && data.dataCaricamento.size() <= 64;
+    }
+
+    function isGuestPhotoMetadataUpdate() {
+      return isValidPhoto(incoming())
+        && ('codiceInvito' in existing())
+        && existing().codiceInvito is string
+        && existing().codiceInvito.size() >= 3
+        && incoming().codiceInvito == existing().codiceInvito
+        && incoming().diff(existing()).affectedKeys().hasOnly(['didascalia', 'autore']);
     }
 
     // --- RSVP Collection (PII strictly restricted to admins) ---
@@ -203,14 +232,29 @@ service cloud.firestore {
       allow delete: if isValidId(tableId) && isAdmin();
     }
 
-    // --- Gallery Photos (Moderation enforced on guest uploads) ---
+    // --- Gallery Photos (Moderation enforced; guests can edit only metadata of own photos, never delete) ---
     match /gallery/{photoId} {
-      allow get: if isValidId(photoId) && (existing().approvata == true || isAdmin());
-      allow list: if resource.data.approvata == true || isAdmin();
+      allow get: if isValidId(photoId) && (
+        existing().approvata == true
+        || isAdmin()
+        || ('codiceInvito' in existing() && existing().codiceInvito is string && existing().codiceInvito.size() >= 3)
+      );
+      allow list: if resource.data.approvata == true
+        || isAdmin()
+        || (resource.data.codiceInvito is string && resource.data.codiceInvito.size() >= 3);
       allow create: if isValidId(photoId)
         && isValidPhoto(incoming())
-        && (isAdmin() || incoming().approvata == false);
-      allow update: if isValidId(photoId) && isAdmin() && isValidPhoto(incoming());
+        && (
+          isAdmin()
+          || (
+            'codiceInvito' in incoming()
+            && isExistingInvitation(incoming().codiceInvito)
+          )
+        );
+      allow update: if isValidId(photoId) && (
+        (isAdmin() && isValidPhoto(incoming()))
+        || isGuestPhotoMetadataUpdate()
+      );
       allow delete: if isValidId(photoId) && isAdmin();
     }
 

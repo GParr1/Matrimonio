@@ -1,0 +1,23 @@
+# Giovanni & Alma — Echi di Magna Grecia
+
+> Sito ufficiale del matrimonio di Giovanni e Alma, domenica 9 maggio 2027, tra la Chiesa di San Domenico a Nicastro (Lamezia Terme, CZ) e Tenuta Balzano a Maida (CZ).
+
+Questo sito raccoglie tutte le informazioni utili per gli invitati: orari e luoghi della cerimonia e del ricevimento, conferma presenza (RSVP), stato personalizzato del Tableau Mariage, galleria fotografica condivisa, dettagli per il viaggio di nozze e contatti diretti degli sposi.
+
+## Dettagli dell'evento
+
+- Data: 9 Maggio 2027
+- Tema: Echi di Magna Grecia
+- Cerimonia: Chiesa di San Domenico, Corso Numistrano / Piazza Ardito, Nicastro · Lamezia Terme (CZ), ore 16:00
+- Ricevimento: Tenuta Balzano, Contrada Balzano, Maida (CZ), a seguire
+- Scadenza RSVP: 31 Marzo 2027
+
+## Pagine principali
+
+- [Home](https://matrimonio-dce46.web.app/): Panoramica del matrimonio, conto alla rovescia e collegamenti rapidi.
+- [Il Nostro Matrimonio](https://matrimonio-dce46.web.app/matrimonio): Dettagli della cerimonia, del ricevimento e programma completo della giornata.
+- [RSVP](https://matrimonio-dce46.web.app/rsvp): Conferma presenza multi-step con scelta menu e allergie (protetto da codice invito).
+- [Tableau Mariage](https://matrimonio-dce46.web.app/tableau): Visualizzazione del tavolo assegnato tramite codice invito.
+- [Galleria Fotografica](https://matrimonio-dce46.web.app/galleria): Album condiviso degli scatti del matrimonio con caricamento diretto per gli invitati.
+- [Regalo](https://matrimonio-dce46.web.app/regalo): Informazioni sul viaggio di nozze.
+- [Contatti](https://matrimonio-dce46.web.app/contatti): Recapiti diretti di Giovanni e Alma.

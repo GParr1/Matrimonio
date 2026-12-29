@@ -26,7 +26,7 @@ export function GiftSection() {
           <h1 className="font-serif text-5xl sm:text-6xl font-medium text-white">
             {WEDDING_CONFIG.regalo.titolo}
           </h1>
-          <div className="greek-meander-border w-40 mx-auto my-5" aria-hidden="true" />
+          <div className="greek-meander-border w-64 sm:w-80 md:w-[26rem] max-w-full mx-auto my-5" aria-hidden="true" />
           <p className="text-[15px] text-[#F8F2E4]/95 leading-relaxed">
             {WEDDING_CONFIG.regalo.descrizione}
           </p>

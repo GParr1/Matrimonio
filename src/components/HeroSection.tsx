@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { WEDDING_CONFIG, WEDDING_IMAGES } from '../config/weddingConfig';
-import { EditorialImage } from './EditorialImage';
 
 interface CountdownState {
   giorni: number;
@@ -20,7 +19,7 @@ function calculateRemaining(targetMs: number): CountdownState {
   };
 }
 
-export function HeroSection() {
+function HeroCountdown() {
   const targetMs = useMemo(
     () => new Date(WEDDING_CONFIG.dataTargetIso).getTime(),
     []
@@ -44,43 +43,68 @@ export function HeroSection() {
   ];
 
   return (
+    <div className="grid grid-cols-4 gap-6 sm:gap-10 max-w-md">
+      {countdownItems.map((item) => (
+        <div key={item.label}>
+          <div className="font-serif text-3xl sm:text-4xl font-semibold text-[#F3D27A] tabular-nums leading-none">
+            {String(item.value).padStart(2, '0')}
+          </div>
+          <div className="mt-1.5 text-[11px] font-medium tracking-[0.18em] uppercase text-[#F8F2E4]">
+            {item.label}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function HeroSection() {
+  return (
     <section
       id="home"
       className="relative min-h-[100svh] flex flex-col justify-end overflow-hidden bg-[#10324E]"
     >
-      {/* Background Photography (LCP element: high priority, WebP, explicit dimensions) */}
+      {/* Responsive Background Photography (LCP element: mobile ~56 KiB, desktop ~114 KiB) */}
       <div className="absolute inset-0">
-        <EditorialImage
-          src={WEDDING_IMAGES.hero}
-          alt="Colonne doriche della Magna Grecia affacciate sul mare Ionio in Calabria al tramonto"
-          loading="eager"
-          decoding="sync"
-          fetchPriority="high"
-          width={1376}
-          height={768}
-          className="w-full h-full object-cover object-center"
-          fallbackTitle="Magna Grecia · Calabria"
-        />
+        <picture className="block w-full h-full">
+          <source
+            media="(max-width: 767px)"
+            srcSet={WEDDING_IMAGES.heroMobile}
+            type="image/webp"
+            width={768}
+            height={429}
+          />
+          <img
+            src={WEDDING_IMAGES.hero}
+            alt="Colonne doriche della Magna Grecia affacciate sul mare Ionio in Calabria al tramonto"
+            loading="eager"
+            decoding="sync"
+            fetchPriority="high"
+            width={1280}
+            height={714}
+            className="w-full h-full object-cover object-center"
+          />
+        </picture>
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-gradient-to-t from-[#10324E]/95 via-[#10324E]/45 to-[#10324E]/35"
         />
       </div>
 
-      {/* Main Content (stabilized heights + preloaded metric-matched fonts -> zero CLS) */}
+      {/* Main Content (top-anchored inside reserved block + preloaded italic font -> prevents CLS on font swap) */}
       <div className="relative z-10 max-w-7xl w-full mx-auto px-6 pt-28 pb-12 md:pb-14 text-[#F8F2E4]">
-        <div className="max-w-3xl min-h-[290px] sm:min-h-[340px] flex flex-col justify-end hero-fade">
-          <p className="font-classical text-xs sm:text-sm font-medium tracking-[0.26em] uppercase text-[#F3D27A] mb-3 min-h-[1.25rem]">
+        <div className="max-w-3xl min-h-[300px] sm:min-h-[340px]">
+          <p className="font-classical text-xs sm:text-sm font-medium tracking-[0.26em] uppercase text-[#F3D27A] mb-3 leading-[1.35]">
             {WEDDING_CONFIG.tema} · {WEDDING_CONFIG.dataTesto}
           </p>
 
-          <h1 className="font-serif text-5xl sm:text-7xl lg:text-[5.5rem] font-medium leading-[1.02] tracking-tight text-white">
+          <h1 className="font-serif text-5xl sm:text-7xl lg:text-[5.5rem] font-medium leading-[1.04] tracking-tight text-white">
             {WEDDING_CONFIG.sposo}{' '}
             <span className="italic font-normal text-[#F3D27A]">&amp;</span>{' '}
             {WEDDING_CONFIG.sposa}
           </h1>
 
-          <p className="mt-4 font-serif italic text-2xl sm:text-3xl text-[#F8F2E4] leading-[1.28] max-w-xl">
+          <p className="mt-4 font-serif italic text-2xl sm:text-3xl text-[#F8F2E4] leading-[1.28] max-w-xl min-h-[3.84rem] sm:min-h-[2.4rem]">
             “{WEDDING_CONFIG.citazioneHero}”
           </p>
 
@@ -105,19 +129,8 @@ export function HeroSection() {
         </div>
 
         {/* Rich Blu Ceramica Countdown Strip */}
-        <div className="mt-12 md:mt-14 pt-6 border-t-2 border-[#C48F1A] flex flex-col sm:flex-row sm:items-end justify-between gap-6 min-h-[112px] hero-fade">
-          <div className="grid grid-cols-4 gap-6 sm:gap-10 max-w-md">
-            {countdownItems.map((item) => (
-              <div key={item.label}>
-                <div className="font-serif text-3xl sm:text-4xl font-semibold text-[#F3D27A] tabular-nums leading-none">
-                  {String(item.value).padStart(2, '0')}
-                </div>
-                <div className="mt-1.5 text-[11px] font-medium tracking-[0.18em] uppercase text-[#F8F2E4]">
-                  {item.label}
-                </div>
-              </div>
-            ))}
-          </div>
+        <div className="mt-10 md:mt-12 pt-6 border-t-2 border-[#C48F1A] flex flex-col sm:flex-row sm:items-end justify-between gap-6 min-h-[112px]">
+          <HeroCountdown />
 
           <p className="text-xs sm:text-sm text-[#F8F2E4] max-w-sm leading-relaxed sm:text-right">
             {WEDDING_CONFIG.sottotitoloHero}

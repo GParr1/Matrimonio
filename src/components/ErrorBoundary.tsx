@@ -28,7 +28,7 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="min-h-screen bg-[#F8F2E4] text-[#1F1B14] flex items-center justify-center px-6 py-16">
           <div className="max-w-lg w-full border border-[#CDB88E] bg-white p-10 text-center">
-            <div className="greek-meander-border w-32 mx-auto mb-6" aria-hidden="true" />
+            <div className="greek-meander-border w-56 sm:w-72 max-w-full mx-auto mb-6" aria-hidden="true" />
             <h1 className="font-serif text-3xl text-[#1F1B14] mb-3">
               Qualcosa è andato storto
             </h1>

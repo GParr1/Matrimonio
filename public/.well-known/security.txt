@@ -1,0 +1,4 @@
+Contact: mailto:giovanni.parrone89@gmail.com
+Expires: 2027-06-30T23:59:59.000Z
+Preferred-Languages: it, en
+Canonical: https://matrimonio-dce46.web.app/.well-known/security.txt
