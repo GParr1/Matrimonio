@@ -307,6 +307,76 @@
         }
       },
       "required": ["email"]
+    },
+    "GameScore": {
+      "title": "GameScore",
+      "description": "Miglior punteggio di giochi e caccia al tesoro per codice invito, aggregato nella classifica a tavoli.",
+      "type": "object",
+      "properties": {
+        "codiceInvito": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[A-Z0-9_-]+$"
+        },
+        "nomeVisualizzato": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "tavoloId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "tavoloNome": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "citrusBest": {
+          "type": "integer",
+          "description": "Record Raccolta Agrumi (0-5000)"
+        },
+        "runnerBest": {
+          "type": "integer",
+          "description": "Record Corsa degli Sposi (0-20000)"
+        },
+        "runnerCharacter": {
+          "type": "string",
+          "enum": ["giovanni", "alma"]
+        },
+        "missionsCompleted": {
+          "type": "array",
+          "description": "ID delle missioni della Caccia al Tesoro completate (max 12)"
+        },
+        "missionPoints": {
+          "type": "integer",
+          "description": "Punti totali della Caccia al Tesoro (0-2000)"
+        },
+        "totalScore": {
+          "type": "integer",
+          "description": "Somma esatta citrusBest + runnerBest + missionPoints"
+        },
+        "updatedAt": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "codiceInvito",
+        "nomeVisualizzato",
+        "tavoloId",
+        "tavoloNome",
+        "citrusBest",
+        "runnerBest",
+        "runnerCharacter",
+        "missionsCompleted",
+        "missionPoints",
+        "totalScore",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -333,6 +403,10 @@
     "/admins/{userId}": {
       "schema": { "$ref": "#/entities/AdminUser" },
       "description": "Elenco degli amministratori autorizzati per UID."
+    },
+    "/game_scores/{code}": {
+      "schema": { "$ref": "#/entities/GameScore" },
+      "description": "Punteggi dei giochi e della Caccia al Tesoro collegati al codice invito per la classifica a tavoli (nessuna PII sensibile)."
     }
   }
 }

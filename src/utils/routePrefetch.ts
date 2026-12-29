@@ -7,6 +7,7 @@ const ROUTE_LOADERS: Record<string, () => Promise<unknown>> = {
   '/galleria': () => import('../pages/GalleryPage'),
   '/regalo': () => import('../pages/GiftPage'),
   '/contatti': () => import('../pages/ContactsPage'),
+  '/giochi': () => import('../pages/GamesPage'),
   '/bnb': () => import('../pages/BnbPage'),
 };
 

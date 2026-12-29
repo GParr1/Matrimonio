@@ -7,6 +7,7 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   addDoc,
   collection,
@@ -41,6 +42,8 @@ import { CURATED_GALLERY_PHOTOS, WEDDING_CONFIG } from '../config/weddingConfig'
 import type { GalleryPhoto } from '../types/wedding';
 import { EditorialImage } from './EditorialImage';
 import { LoadingOverlay } from './LoadingSpinner';
+import { findMissionById } from '../config/gamesConfig';
+import { loadLocalGameProgress, sanitizeMissionIds, saveLocalGameProgress } from '../utils/gameLeaderboard';
 import {
   ALLOWED_PHOTO_ACCEPT,
   fileToBase64,
@@ -82,6 +85,11 @@ interface DriveUploadResponse {
 
 export function GallerySection() {
   const { invitation, openModal } = useInvite();
+  const [searchParams] = useSearchParams();
+  const activeMission = useMemo(
+    () => findMissionById(searchParams.get('missione')),
+    [searchParams]
+  );
 
   const [approvedPhotos, setApprovedPhotos] = useState<GalleryPhoto[]>([]);
   const [ownPhotos, setOwnPhotos] = useState<GalleryPhoto[]>([]);
@@ -142,6 +150,14 @@ export function GallerySection() {
       setAuthorName(invitation.nomeVisualizzato);
     }
   }, [invitation?.nomeVisualizzato, authorName]);
+
+  // Apre automaticamente il caricamento quando si arriva da una missione della Caccia al Tesoro
+  const openedMissionRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!activeMission || openedMissionRef.current === activeMission.id) return;
+    openedMissionRef.current = activeMission.id;
+    setUploadPanelOpen(true);
+  }, [activeMission]);
 
   // Aggiornamento in tempo reale di tutte le foto approvate
   useEffect(() => {
@@ -298,7 +314,7 @@ export function GallerySection() {
         localId: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
         file,
         previewUrl,
-        caption: '',
+        caption: activeMission ? `[Caccia: ${activeMission.tag}]` : '',
         mimeType: resolvePhotoMimeType(file),
       });
     }
@@ -444,6 +460,15 @@ export function GallerySection() {
       });
 
       setUploadSummary({ uploaded, failed });
+      if (uploaded > 0 && activeMission) {
+        const local = loadLocalGameProgress();
+        if (!local.missionsCompleted.includes(activeMission.id)) {
+          saveLocalGameProgress({
+            ...local,
+            missionsCompleted: sanitizeMissionIds([...local.missionsCompleted, activeMission.id]),
+          });
+        }
+      }
       if (uploaded > 0) {
         setActiveTab('miei');
         setCurrentPage(1);

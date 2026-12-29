@@ -124,3 +124,40 @@ export interface VenueDetail {
   immagine: string;
   didascaliaFigura: string;
 }
+
+export type RunnerCharacter = 'giovanni' | 'alma';
+
+export interface GameMission {
+  id: string;
+  title: string;
+  description: string;
+  points: number;
+  tag: string;
+  moment: string;
+}
+
+export interface GameScoreRecord {
+  codiceInvito: string;
+  nomeVisualizzato: string;
+  tavoloId: string;
+  tavoloNome: string;
+  citrusBest: number;
+  runnerBest: number;
+  runnerCharacter: RunnerCharacter;
+  missionsCompleted: string[];
+  missionPoints: number;
+  totalScore: number;
+  updatedAt: string;
+}
+
+export interface TableLeaderboardRow {
+  tavoloId: string;
+  tavoloNome: string;
+  totalScore: number;
+  citrusScore: number;
+  runnerScore: number;
+  missionScore: number;
+  playersCount: number;
+  topPlayer: string;
+  topPlayerScore: number;
+}

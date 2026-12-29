@@ -421,38 +421,44 @@ function RsvpWizard({ invitation }: { invitation: Invitation }) {
         </span>
       </div>
 
-      {/* Indicatore step */}
-      <nav aria-label="Fasi conferma presenza" className="flex items-center justify-center gap-2 sm:gap-4">
+      {/* Indicatore step (allineato sia su mobile che su desktop) */}
+      <nav
+        aria-label="Fasi conferma presenza"
+        className={`relative grid ${stepsMeta.length === 3 ? 'grid-cols-3' : 'grid-cols-2'} gap-2 pt-1`}
+      >
         {stepsMeta.map((s, idx) => {
           const isCurrent = step === s.num;
           const isDone =
             (step === 2 && s.num === 1) ||
             (step === 3 && s.num !== 3);
           return (
-            <div key={s.num} className="flex items-center gap-2 sm:gap-4">
-              <div className="flex items-center gap-2">
-                <span
-                  className={`w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center border-2 transition-colors ${
-                    isCurrent
-                      ? 'bg-[#194B73] border-[#194B73] text-white'
-                      : isDone
-                        ? 'bg-[#2E4420] border-[#2E4420] text-white'
-                        : 'bg-white border-[#CDB88E] text-[#4E4536]'
-                  }`}
-                >
-                  {isDone ? '✓' : idx + 1}
-                </span>
-                <span
-                  className={`text-xs font-semibold ${
-                    isCurrent ? 'text-[#10324E]' : 'text-[#4E4536]'
-                  }`}
-                >
-                  {s.label}
-                </span>
-              </div>
+            <div key={s.num} className="relative flex flex-col items-center text-center gap-1.5 min-w-0">
               {idx < stepsMeta.length - 1 && (
-                <span className="w-6 sm:w-10 h-[2px] bg-[#CDB88E]" aria-hidden="true" />
+                <span
+                  aria-hidden="true"
+                  className={`absolute top-4 left-1/2 w-full h-[2px] ${
+                    isDone ? 'bg-[#2E4420]' : 'bg-[#CDB88E]'
+                  }`}
+                />
               )}
+              <span
+                className={`relative z-10 w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center border-2 transition-colors shrink-0 ${
+                  isCurrent
+                    ? 'bg-[#194B73] border-[#194B73] text-white shadow-sm'
+                    : isDone
+                      ? 'bg-[#2E4420] border-[#2E4420] text-white'
+                      : 'bg-white border-[#CDB88E] text-[#4E4536]'
+                }`}
+              >
+                {isDone ? '✓' : idx + 1}
+              </span>
+              <span
+                className={`text-[11px] sm:text-xs leading-tight font-semibold px-1 ${
+                  isCurrent ? 'text-[#10324E]' : isDone ? 'text-[#2E4420]' : 'text-[#4E4536]'
+                }`}
+              >
+                {s.label}
+              </span>
             </div>
           );
         })}

@@ -12,20 +12,20 @@ const TableauPage = lazy(() => import('./pages/TableauPage'));
 const GalleryPage = lazy(() => import('./pages/GalleryPage'));
 const GiftPage = lazy(() => import('./pages/GiftPage'));
 const ContactsPage = lazy(() => import('./pages/ContactsPage'));
+const GamesPage = lazy(() => import('./pages/GamesPage'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 const WeddingAssistantWidget = lazy(() => import('./components/WeddingAssistantWidget'));
 
 function ScrollToTop() {
-  const { pathname, search } = useLocation();
-  const prevRouteRef = useRef(`${pathname}${search}`);
+  const { pathname } = useLocation();
+  const prevPathRef = useRef(pathname);
 
   useEffect(() => {
-    const current = `${pathname}${search}`;
-    if (prevRouteRef.current !== current) {
-      prevRouteRef.current = current;
+    if (prevPathRef.current !== pathname) {
+      prevPathRef.current = pathname;
       window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     }
-  }, [pathname, search]);
+  }, [pathname]);
 
   return null;
 }
@@ -86,6 +86,7 @@ export default function App() {
               <Route path="/galleria" element={<GalleryPage />} />
               <Route path="/regalo" element={<GiftPage />} />
               <Route path="/contatti" element={<ContactsPage />} />
+              <Route path="/giochi" element={<GamesPage />} />
               <Route path="/admin" element={<AdminDashboard />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

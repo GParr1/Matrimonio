@@ -99,6 +99,7 @@ export function Footer() {
           )}
           <Link to="/tableau" className="hover:text-[#F3D27A] transition-colors">Tableau</Link>
           <Link to="/galleria" className="hover:text-[#F3D27A] transition-colors">Galleria</Link>
+          <Link to="/giochi" className="hover:text-[#F3D27A] transition-colors">Giochi</Link>
           <Link to="/regalo" className="hover:text-[#F3D27A] transition-colors">Regalo</Link>
           <Link to="/contatti" className="hover:text-[#F3D27A] transition-colors">Contatti</Link>
           <button

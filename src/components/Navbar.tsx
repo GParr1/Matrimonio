@@ -11,6 +11,7 @@ import {
   LayoutGrid,
   Phone,
   ShieldCheck,
+  Trophy,
   Users,
   X,
 } from 'lucide-react';
@@ -22,6 +23,7 @@ const BASE_NAV_LINKS = [
   { label: 'Matrimonio', to: '/matrimonio' },
   { label: 'Tableau', to: '/tableau' },
   { label: 'Galleria', to: '/galleria' },
+  { label: 'Giochi', to: '/giochi' },
   { label: 'Regalo', to: '/regalo' },
 ] as const;
 
@@ -42,6 +44,7 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
   const isMoreActive =
     menuOpen ||
     pathname === '/tableau' ||
+    pathname === '/giochi' ||
     pathname === '/regalo' ||
     pathname === '/bnb' ||
     pathname === '/contatti' ||
@@ -289,13 +292,13 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               <NavLink
                 to="/tableau"
                 {...getPrefetchHandlers('/tableau')}
                 onClick={() => handleNavClick('/tableau')}
                 className={({ isActive }) =>
-                  `flex items-center gap-3.5 px-4 py-3.5 rounded-2xl border transition-colors ${
+                  `flex flex-col items-center justify-center gap-2 px-3 py-4 rounded-2xl border text-center transition-colors min-h-[84px] ${
                     isActive
                       ? 'bg-[#194B73] border-[#194B73] text-white'
                       : 'bg-white border-[#CDB88E]/80 text-[#10324E] hover:border-[#C48F1A]'
@@ -303,7 +306,23 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
                 }
               >
                 <Users className="w-5 h-5 shrink-0 text-[#C48F1A]" aria-hidden="true" />
-                <span className="font-semibold text-sm">Tableau Mariage</span>
+                <span className="font-semibold text-xs leading-tight">Tableau Mariage</span>
+              </NavLink>
+
+              <NavLink
+                to="/giochi"
+                {...getPrefetchHandlers('/giochi')}
+                onClick={() => handleNavClick('/giochi')}
+                className={({ isActive }) =>
+                  `flex flex-col items-center justify-center gap-2 px-3 py-4 rounded-2xl border text-center transition-colors min-h-[84px] ${
+                    isActive
+                      ? 'bg-[#194B73] border-[#194B73] text-white'
+                      : 'bg-white border-[#CDB88E]/80 text-[#10324E] hover:border-[#C48F1A]'
+                  }`
+                }
+              >
+                <Trophy className="w-5 h-5 shrink-0 text-[#C48F1A]" aria-hidden="true" />
+                <span className="font-semibold text-xs leading-tight">Giochi &amp; Classifica</span>
               </NavLink>
 
               <NavLink
@@ -311,7 +330,7 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
                 {...getPrefetchHandlers('/regalo')}
                 onClick={() => handleNavClick('/regalo')}
                 className={({ isActive }) =>
-                  `flex items-center gap-3.5 px-4 py-3.5 rounded-2xl border transition-colors ${
+                  `flex flex-col items-center justify-center gap-2 px-3 py-4 rounded-2xl border text-center transition-colors min-h-[84px] ${
                     isActive
                       ? 'bg-[#194B73] border-[#194B73] text-white'
                       : 'bg-white border-[#CDB88E]/80 text-[#10324E] hover:border-[#C48F1A]'
@@ -319,7 +338,7 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
                 }
               >
                 <Gift className="w-5 h-5 shrink-0 text-[#C48F1A]" aria-hidden="true" />
-                <span className="font-semibold text-sm">Regalo</span>
+                <span className="font-semibold text-xs leading-tight">Regalo</span>
               </NavLink>
 
               {invitation?.haBnB && (
@@ -328,7 +347,7 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
                   {...getPrefetchHandlers('/bnb')}
                   onClick={() => handleNavClick('/bnb')}
                   className={({ isActive }) =>
-                    `flex items-center gap-3.5 px-4 py-3.5 rounded-2xl border transition-colors ${
+                    `flex flex-col items-center justify-center gap-2 px-3 py-4 rounded-2xl border text-center transition-colors min-h-[84px] ${
                       isActive
                         ? 'bg-[#194B73] border-[#194B73] text-white'
                         : 'bg-white border-[#CDB88E]/80 text-[#10324E] hover:border-[#C48F1A]'
@@ -336,7 +355,7 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
                   }
                 >
                   <BedDouble className="w-5 h-5 shrink-0 text-[#C48F1A]" aria-hidden="true" />
-                  <span className="font-semibold text-sm">Il tuo B&B</span>
+                  <span className="font-semibold text-xs leading-tight">Il tuo B&amp;B</span>
                 </NavLink>
               )}
 
@@ -345,7 +364,7 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
                 {...getPrefetchHandlers('/contatti')}
                 onClick={() => handleNavClick('/contatti')}
                 className={({ isActive }) =>
-                  `flex items-center gap-3.5 px-4 py-3.5 rounded-2xl border transition-colors ${
+                  `flex flex-col items-center justify-center gap-2 px-3 py-4 rounded-2xl border text-center transition-colors min-h-[84px] ${
                     isActive
                       ? 'bg-[#194B73] border-[#194B73] text-white'
                       : 'bg-white border-[#CDB88E]/80 text-[#10324E] hover:border-[#C48F1A]'
@@ -353,7 +372,22 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
                 }
               >
                 <Phone className="w-5 h-5 shrink-0 text-[#C48F1A]" aria-hidden="true" />
-                <span className="font-semibold text-sm">Contatti</span>
+                <span className="font-semibold text-xs leading-tight">Contatti</span>
+              </NavLink>
+
+              <NavLink
+                to="/admin"
+                onClick={() => handleNavClick('/admin')}
+                className={({ isActive }) =>
+                  `flex flex-col items-center justify-center gap-2 px-3 py-4 rounded-2xl border text-center transition-colors min-h-[84px] ${
+                    isActive
+                      ? 'bg-[#10324E] border-[#10324E] text-[#F3D27A]'
+                      : 'bg-white border-[#CDB88E]/60 text-[#4E4536] hover:border-[#194B73] hover:text-[#10324E]'
+                  }`
+                }
+              >
+                <ShieldCheck className="w-5 h-5 shrink-0 text-[#194B73]" aria-hidden="true" />
+                <span className="font-semibold text-xs leading-tight">Area Sposi</span>
               </NavLink>
 
               <button
@@ -362,28 +396,15 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
                   setMenuOpen(false);
                   openModal();
                 }}
-                className="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl border bg-[#F2E3BA]/60 border-[#C48F1A]/70 text-[#10324E] hover:bg-[#F2E3BA] cursor-pointer text-left transition-colors"
+                className={`${
+                  invitation?.haBnB ? 'col-span-2 flex-row py-3.5 min-h-[56px]' : 'flex-col py-4 min-h-[84px]'
+                } flex items-center justify-center gap-2 px-3 rounded-2xl border bg-[#F2E3BA]/60 border-[#C48F1A]/70 text-[#10324E] hover:bg-[#F2E3BA] cursor-pointer text-center transition-colors`}
               >
                 <KeyRound className="w-5 h-5 shrink-0 text-[#194B73]" aria-hidden="true" />
-                <span className="font-semibold text-sm truncate">
-                  {invitation ? `Invito: ${invitation.nomeVisualizzato}` : 'Inserisci codice invito'}
+                <span className="font-semibold text-xs leading-tight truncate max-w-full">
+                  {invitation ? `Invito: ${invitation.nomeVisualizzato}` : 'Codice invito'}
                 </span>
               </button>
-
-              <NavLink
-                to="/admin"
-                onClick={() => handleNavClick('/admin')}
-                className={({ isActive }) =>
-                  `flex items-center gap-3.5 px-4 py-3.5 rounded-2xl border transition-colors ${
-                    isActive
-                      ? 'bg-[#10324E] border-[#10324E] text-[#F3D27A]'
-                      : 'bg-white border-[#CDB88E]/60 text-[#4E4536] hover:border-[#194B73] hover:text-[#10324E]'
-                  }`
-                }
-              >
-                <ShieldCheck className="w-5 h-5 shrink-0 text-[#194B73]" aria-hidden="true" />
-                <span className="font-semibold text-sm">Area Sposi</span>
-              </NavLink>
             </div>
           </div>
         </div>

@@ -185,6 +185,32 @@ service cloud.firestore {
         && incoming().diff(existing()).affectedKeys().hasOnly(['didascalia', 'autore']);
     }
 
+    function isValidGameScore(data, code) {
+      let allowedKeys = [
+        'codiceInvito', 'nomeVisualizzato', 'tavoloId', 'tavoloNome',
+        'citrusBest', 'runnerBest', 'runnerCharacter',
+        'missionsCompleted', 'missionPoints', 'totalScore', 'updatedAt'
+      ];
+      return data.keys().hasAll(allowedKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && data.codiceInvito is string && data.codiceInvito == code
+        && data.codiceInvito.size() >= 3 && data.codiceInvito.size() <= 64
+        && data.codiceInvito.matches('^[A-Z0-9_\\-]+$')
+        && data.nomeVisualizzato is string && data.nomeVisualizzato.size() >= 2 && data.nomeVisualizzato.size() <= 140
+        && isValidId(data.tavoloId)
+        && data.tavoloNome is string && data.tavoloNome.size() >= 2 && data.tavoloNome.size() <= 100
+        && data.citrusBest is int && data.citrusBest >= 0 && data.citrusBest <= 5000
+        && data.runnerBest is int && data.runnerBest >= 0 && data.runnerBest <= 20000
+        && data.runnerCharacter in ['giovanni', 'alma']
+        && data.missionsCompleted is list
+        && data.missionsCompleted.size() <= 12
+        && (data.missionsCompleted.size() == 0 || data.missionsCompleted[0] is string)
+        && data.missionPoints is int && data.missionPoints >= 0 && data.missionPoints <= 2000
+        && data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 27000
+        && data.totalScore == data.citrusBest + data.runnerBest + data.missionPoints
+        && data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 64;
+    }
+
     // --- RSVP Collection (PII strictly restricted to admins) ---
     match /rsvps/{rsvpId} {
       allow get: if isValidId(rsvpId) && isAdmin();
@@ -256,6 +282,33 @@ service cloud.firestore {
         || isGuestPhotoMetadataUpdate()
       );
       allow delete: if isValidId(photoId) && isAdmin();
+    }
+
+    // --- Game Scores (Table leaderboard: public non-PII read, invite-verified monotonic writes) ---
+    match /game_scores/{code} {
+      allow get: if isValidId(code) && code.matches('^[A-Z0-9_\\-]+$');
+      allow list: if resource.data.totalScore is int && resource.data.totalScore >= 0;
+      allow create: if isValidId(code)
+        && isValidGameScore(incoming(), code)
+        && (isAdmin() || isExistingInvitation(code));
+      allow update: if isValidId(code)
+        && isValidGameScore(incoming(), code)
+        && (
+          isAdmin()
+          || (
+            isExistingInvitation(code)
+            && incoming().codiceInvito == existing().codiceInvito
+            && incoming().citrusBest >= existing().citrusBest
+            && incoming().runnerBest >= existing().runnerBest
+            && incoming().missionPoints >= existing().missionPoints
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'nomeVisualizzato', 'tavoloId', 'tavoloNome',
+              'citrusBest', 'runnerBest', 'runnerCharacter',
+              'missionsCompleted', 'missionPoints', 'totalScore', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(code) && isAdmin();
     }
 
     // --- Admins Allowlist ---
