@@ -1,60 +1,108 @@
 {
-  "schemaVersion": "1.0",
-  "name": "Giovanni & Alma — Echi di Magna Grecia",
-  "description": "Sito ufficiale del matrimonio di Giovanni e Alma (9 Maggio 2027, Lamezia Terme e Maida, Calabria) con informazioni sulla cerimonia, ricevimento, RSVP, tableau mariage, galleria fotografica e contatti.",
-  "url": "https://matrimonio-dce46.web.app",
-  "language": "it",
-  "documentation": "https://matrimonio-dce46.web.app/llms.txt",
-  "sitemap": "https://matrimonio-dce46.web.app/sitemap.xml",
-  "resources": [
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Giovanni & Alma — Echi di Magna Grecia",
+    "identifier": "did:web:matrimonio-dce46.web.app",
+    "documentationUrl": "https://matrimonio-dce46.web.app/llms.txt"
+  },
+  "entries": [
     {
-      "id": "home",
-      "name": "Home",
-      "description": "Pagina principale con data, countdown e panoramica dell'evento.",
+      "identifier": "urn:air:matrimonio-dce46.web.app:doc:llms-txt",
+      "displayName": "Riepilogo del matrimonio (llms.txt)",
+      "type": "text/markdown",
+      "url": "https://matrimonio-dce46.web.app/llms.txt",
+      "description": "Riepilogo in Markdown con data, luoghi, orari e collegamenti alle pagine pubbliche del matrimonio di Giovanni e Alma (9 Maggio 2027).",
+      "representativeQueries": [
+        "Quando e dove si sposano Giovanni e Alma?",
+        "Qual è il programma del matrimonio del 9 maggio 2027?",
+        "Dove si trovano la Chiesa di San Domenico e Tenuta Balzano?"
+      ]
+    },
+    {
+      "identifier": "urn:air:matrimonio-dce46.web.app:doc:sitemap",
+      "displayName": "Mappa del sito XML",
+      "type": "application/xml",
+      "url": "https://matrimonio-dce46.web.app/sitemap.xml",
+      "description": "Elenco completo delle pagine pubbliche indicizzabili del sito del matrimonio.",
+      "representativeQueries": [
+        "Quali sezioni sono presenti sul sito del matrimonio?",
+        "Link alle pagine RSVP, Tableau, Galleria e Contatti"
+      ]
+    },
+    {
+      "identifier": "urn:air:matrimonio-dce46.web.app:page:home",
+      "displayName": "Home — Giovanni & Alma",
+      "type": "text/html",
       "url": "https://matrimonio-dce46.web.app/",
-      "type": "webpage"
+      "description": "Pagina principale del sito ufficiale del matrimonio di Giovanni e Alma (tema Echi di Magna Grecia, 9 Maggio 2027).",
+      "representativeQueries": [
+        "Sito ufficiale del matrimonio di Giovanni e Alma",
+        "Countdown matrimonio 9 maggio 2027 Lamezia Terme e Maida"
+      ]
     },
     {
-      "id": "wedding-details",
-      "name": "Il Nostro Matrimonio",
-      "description": "Luoghi, mappe e programma della giornata del 9 maggio 2027.",
+      "identifier": "urn:air:matrimonio-dce46.web.app:page:wedding-details",
+      "displayName": "Il Nostro Matrimonio",
+      "type": "text/html",
       "url": "https://matrimonio-dce46.web.app/matrimonio",
-      "type": "webpage"
+      "description": "Dettagli della cerimonia alla Chiesa di San Domenico (Nicastro, Lamezia Terme), ricevimento a Tenuta Balzano (Maida) e orari della giornata.",
+      "representativeQueries": [
+        "Orario cerimonia Chiesa di San Domenico Lamezia Terme",
+        "Indirizzo e indicazioni per Tenuta Balzano Maida"
+      ]
     },
     {
-      "id": "rsvp",
-      "name": "RSVP",
-      "description": "Conferma presenza degli invitati tramite codice invito personale.",
+      "identifier": "urn:air:matrimonio-dce46.web.app:page:rsvp",
+      "displayName": "Conferma presenza (RSVP)",
+      "type": "text/html",
       "url": "https://matrimonio-dce46.web.app/rsvp",
-      "type": "webpage"
+      "description": "Modulo RSVP protetto da codice invito per confermare presenza, numero partecipanti, scelta menu e allergie entro il 31 Marzo 2027.",
+      "representativeQueries": [
+        "Come confermare la presenza al matrimonio di Giovanni e Alma?",
+        "Scadenza RSVP matrimonio Giovanni e Alma"
+      ]
     },
     {
-      "id": "tableau",
-      "name": "Tableau Mariage",
-      "description": "Visualizzazione del tavolo assegnato agli invitati confermati.",
+      "identifier": "urn:air:matrimonio-dce46.web.app:page:tableau",
+      "displayName": "Tableau Mariage",
+      "type": "text/html",
       "url": "https://matrimonio-dce46.web.app/tableau",
-      "type": "webpage"
+      "description": "Consultazione personalizzata del tavolo assegnato agli invitati confermati tramite codice invito.",
+      "representativeQueries": [
+        "Come vedere il tavolo assegnato al matrimonio?",
+        "Tableau Mariage Giovanni e Alma"
+      ]
     },
     {
-      "id": "gallery",
-      "name": "Galleria Fotografica",
-      "description": "Galleria condivisa degli scatti del matrimonio.",
+      "identifier": "urn:air:matrimonio-dce46.web.app:page:gallery",
+      "displayName": "Galleria Fotografica",
+      "type": "text/html",
       "url": "https://matrimonio-dce46.web.app/galleria",
-      "type": "webpage"
+      "description": "Galleria fotografica condivisa del matrimonio dove gli invitati autenticati tramite codice possono caricare e sfogliare gli scatti.",
+      "representativeQueries": [
+        "Dove caricare le foto del matrimonio di Giovanni e Alma?",
+        "Album fotografico condiviso invitati"
+      ]
     },
     {
-      "id": "gift",
-      "name": "Regalo",
-      "description": "Informazioni per contribuire al viaggio di nozze.",
+      "identifier": "urn:air:matrimonio-dce46.web.app:page:gift",
+      "displayName": "Regalo e Viaggio di Nozze",
+      "type": "text/html",
       "url": "https://matrimonio-dce46.web.app/regalo",
-      "type": "webpage"
+      "description": "Informazioni per chi desidera contribuire al viaggio di nozze degli sposi.",
+      "representativeQueries": [
+        "Lista nozze e viaggio di nozze Giovanni e Alma"
+      ]
     },
     {
-      "id": "contacts",
-      "name": "Contatti",
-      "description": "Recapiti diretti degli sposi Giovanni e Alma.",
+      "identifier": "urn:air:matrimonio-dce46.web.app:page:contacts",
+      "displayName": "Contatti",
+      "type": "text/html",
       "url": "https://matrimonio-dce46.web.app/contatti",
-      "type": "webpage"
+      "description": "Recapiti diretti degli sposi Giovanni e Alma per informazioni e assistenza.",
+      "representativeQueries": [
+        "Come contattare Giovanni e Alma per il matrimonio?"
+      ]
     }
   ]
 }

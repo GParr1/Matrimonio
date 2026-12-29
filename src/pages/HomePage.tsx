@@ -5,6 +5,7 @@ import { HeroSection } from '../components/HeroSection';
 import { EditorialImage } from '../components/EditorialImage';
 import { SectionHeading } from '../components/GreekOrnament';
 import { WEDDING_CONFIG, WEDDING_IMAGES } from '../config/weddingConfig';
+import { getPrefetchHandlers } from '../utils/routePrefetch';
 
 const CHAPTER_LINKS = [
   {
@@ -92,6 +93,7 @@ export default function HomePage() {
               <Link
                 key={item.to}
                 to={item.to}
+                {...getPrefetchHandlers(item.to)}
                 className="group flex flex-col bg-[#FCF9F1] border-2 border-[#C48F1A]/70 hover:border-[#194B73] transition-colors overflow-hidden"
               >
                 <div className={`px-6 py-3 flex items-center justify-between ${item.barClass}`}>
@@ -131,6 +133,7 @@ export default function HomePage() {
           <div className="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-6">
             <Link
               to="/rsvp"
+              {...getPrefetchHandlers('/rsvp')}
               className="p-7 bg-[#2E4420] text-[#F8F2E4] border border-[#C48F1A] hover:bg-[#213217] transition-colors flex flex-col justify-between"
             >
               <div>
@@ -146,6 +149,7 @@ export default function HomePage() {
 
             <Link
               to="/regalo"
+              {...getPrefetchHandlers('/regalo')}
               className="p-7 bg-[#194B73] text-[#F8F2E4] border border-[#C48F1A] hover:bg-[#10324E] transition-colors flex flex-col justify-between"
             >
               <div>
@@ -161,6 +165,7 @@ export default function HomePage() {
 
             <Link
               to="/contatti"
+              {...getPrefetchHandlers('/contatti')}
               className="p-7 bg-[#9E2118] text-[#F8F2E4] border border-[#C48F1A] hover:bg-[#7A1811] transition-colors flex flex-col justify-between"
             >
               <div>

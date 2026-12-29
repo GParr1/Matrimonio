@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { WEDDING_CONFIG } from '../config/weddingConfig';
 import { useInvite } from '../context/InviteContext';
+import { getPrefetchHandlers } from '../utils/routePrefetch';
 
 const BASE_NAV_LINKS = [
   { label: 'Matrimonio', to: '/matrimonio' },
@@ -118,6 +119,7 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
               <NavLink
                 key={link.to}
                 to={link.to}
+                {...getPrefetchHandlers(link.to)}
                 onClick={() => handleNavClick(link.to)}
                 className={({ isActive }) =>
                   `text-sm font-medium whitespace-nowrap shrink-0 relative py-1 transition-colors after:absolute after:bottom-0 after:left-0 after:h-[2px] after:bg-[#E8C15A] after:transition-all after:duration-200 ${
@@ -148,6 +150,7 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
 
             <Link
               to="/rsvp"
+              {...getPrefetchHandlers('/rsvp')}
               onClick={() => handleNavClick('/rsvp')}
               className="hidden lg:inline-flex items-center px-5 py-2 rounded-full text-xs font-semibold tracking-wider uppercase whitespace-nowrap shrink-0 bg-[#9E2118] text-[#F8F2E4] border border-[#E8C15A]/60 hover:bg-[#7A1811] transition-colors"
             >
@@ -165,6 +168,7 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
         <div className="grid grid-cols-5 h-[4.25rem] items-end pb-2 px-1">
           <NavLink
             to="/matrimonio"
+            {...getPrefetchHandlers('/matrimonio')}
             onClick={() => handleNavClick('/matrimonio')}
             className={({ isActive }) =>
               `flex flex-col items-center justify-end gap-1 py-1 rounded-xl transition-colors ${
@@ -180,6 +184,7 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
 
           <NavLink
             to="/galleria"
+            {...getPrefetchHandlers('/galleria')}
             onClick={() => handleNavClick('/galleria')}
             className={({ isActive }) =>
               `flex flex-col items-center justify-end gap-1 py-1 rounded-xl transition-colors ${
@@ -221,6 +226,7 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
 
           <NavLink
             to="/rsvp"
+            {...getPrefetchHandlers('/rsvp')}
             onClick={() => handleNavClick('/rsvp')}
             className={({ isActive }) =>
               `flex flex-col items-center justify-end gap-1 py-1 rounded-xl transition-colors ${
@@ -286,6 +292,7 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
             <div className="grid grid-cols-1 gap-2">
               <NavLink
                 to="/tableau"
+                {...getPrefetchHandlers('/tableau')}
                 onClick={() => handleNavClick('/tableau')}
                 className={({ isActive }) =>
                   `flex items-center gap-3.5 px-4 py-3.5 rounded-2xl border transition-colors ${
@@ -301,6 +308,7 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
 
               <NavLink
                 to="/regalo"
+                {...getPrefetchHandlers('/regalo')}
                 onClick={() => handleNavClick('/regalo')}
                 className={({ isActive }) =>
                   `flex items-center gap-3.5 px-4 py-3.5 rounded-2xl border transition-colors ${
@@ -317,6 +325,7 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
               {invitation?.haBnB && (
                 <NavLink
                   to="/bnb"
+                  {...getPrefetchHandlers('/bnb')}
                   onClick={() => handleNavClick('/bnb')}
                   className={({ isActive }) =>
                     `flex items-center gap-3.5 px-4 py-3.5 rounded-2xl border transition-colors ${
@@ -333,6 +342,7 @@ export function Navbar({ overlayOnTop = false }: NavbarProps) {
 
               <NavLink
                 to="/contatti"
+                {...getPrefetchHandlers('/contatti')}
                 onClick={() => handleNavClick('/contatti')}
                 className={({ isActive }) =>
                   `flex items-center gap-3.5 px-4 py-3.5 rounded-2xl border transition-colors ${
