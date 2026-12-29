@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, BedDouble, CheckCircle2, KeyRound, Loader2, X } from 'lucide-react';
+import { ArrowRight, BedDouble, CheckCircle2, KeyRound, X } from 'lucide-react';
 import { useInvite } from '../context/InviteContext';
-import { WEDDING_CONFIG } from '../config/weddingConfig';
-import { scrollToFirstError, validateInviteCode } from '../utils/formValidation';
+import { DEMO_INVITATION, WEDDING_CONFIG } from '../config/weddingConfig';
 
 export function InviteCodeModal() {
   const { pathname } = useLocation();
@@ -15,7 +14,6 @@ export function InviteCodeModal() {
   const [error, setError] = useState('');
   const [justUnlocked, setJustUnlocked] = useState(false);
   const backdropMouseDownRef = useRef(false);
-  const formRef = useRef<HTMLFormElement>(null);
 
   const isVisible = isModalOpen && !pathname.startsWith('/admin');
 
@@ -52,20 +50,11 @@ export function InviteCodeModal() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
-
-    const codeError = validateInviteCode(codeInput, true);
-    if (codeError) {
-      setError(codeError);
-      scrollToFirstError(formRef.current);
-      return;
-    }
-
     setChecking(true);
     try {
       const res = await lookupAndActivateCode(codeInput);
       if (!res.ok) {
         setError(res.error || 'Codice non valido.');
-        scrollToFirstError(formRef.current);
         return;
       }
       setCodeInput('');
@@ -213,13 +202,13 @@ export function InviteCodeModal() {
                   Inserisci il <strong className="text-[#10324E]">codice personale</strong> presente sul tuo invito per sbloccare il messaggio di benvenuto e le informazioni dedicate a te o alla tua famiglia.
                 </p>
 
-                <form ref={formRef} onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
+                <form onSubmit={handleSubmit} className="mt-5 space-y-4">
                   <div>
                     <label
                       htmlFor="invite-code-input"
                       className="block text-xs font-bold tracking-[0.16em] uppercase text-[#194B73] mb-1.5"
                     >
-                      Codice d’invito *
+                      Codice d’invito
                     </label>
                     <div className="relative">
                       <KeyRound
@@ -229,29 +218,22 @@ export function InviteCodeModal() {
                       <input
                         id="invite-code-input"
                         type="text"
-                        required
                         autoFocus
                         autoComplete="off"
                         maxLength={64}
-                        aria-invalid={Boolean(error)}
                         value={codeInput}
                         onChange={(e) => {
                           setCodeInput(e.target.value.toUpperCase());
                           if (error) setError('');
                         }}
-                        placeholder="Es. Inserisci il codice del tuo invito"
-                        className={`w-full pl-10 pr-4 py-3 rounded-2xl bg-white border-2 focus:outline-none text-sm font-mono font-semibold tracking-wider uppercase text-[#10324E] ${
-                          error
-                            ? 'border-[#9E2118] bg-[#FDF4F3] focus:border-[#9E2118]'
-                            : 'border-[#CDB88E] focus:border-[#194B73]'
-                        }`}
+                        placeholder={`Es. ${DEMO_INVITATION.codice}`}
+                        className="w-full pl-10 pr-4 py-3 rounded-2xl bg-white border-2 border-[#CDB88E] focus:border-[#194B73] focus:outline-none text-sm font-mono font-semibold tracking-wider uppercase text-[#10324E]"
                       />
                     </div>
                   </div>
 
                   {error && (
                     <p
-                      data-field-error="true"
                       role="alert"
                       className="p-3 rounded-xl bg-[#F9EBE8] border border-[#9E2118] text-[#9E2118] text-xs font-medium"
                     >
@@ -261,18 +243,30 @@ export function InviteCodeModal() {
 
                   <button
                     type="submit"
-                    disabled={checking}
-                    className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-2xl bg-[#C48F1A] hover:bg-[#D8A42E] disabled:opacity-70 text-[#10324E] text-sm font-bold tracking-wider uppercase transition-colors cursor-pointer"
+                    disabled={checking || !codeInput.trim()}
+                    className="w-full py-3 rounded-2xl bg-[#C48F1A] hover:bg-[#D8A42E] disabled:opacity-60 text-[#10324E] text-sm font-bold tracking-wider uppercase transition-colors cursor-pointer"
                   >
-                    {checking && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-                    <span>{checking ? 'Verifica in corso...' : 'Accedi al mio invito'}</span>
+                    {checking ? 'Verifica in corso...' : 'Accedi al mio invito'}
                   </button>
                 </form>
+
+                <div className="mt-5 p-3.5 rounded-2xl bg-[#F2E3BA] border border-[#C48F1A]/60 text-center">
+                  <p className="text-[11px] text-[#4E4536]">
+                    Codice d’esempio:{' '}
+                    <button
+                      type="button"
+                      onClick={() => setCodeInput(DEMO_INVITATION.codice)}
+                      className="font-mono font-bold text-[#10324E] underline underline-offset-2 cursor-pointer"
+                    >
+                      {DEMO_INVITATION.codice}
+                    </button>
+                  </p>
+                </div>
 
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="mt-4 w-full py-3 rounded-2xl bg-[#F2E3BA] hover:bg-[#E8D299] border border-[#C48F1A]/70 text-xs font-bold uppercase tracking-wider text-[#10324E] transition-colors cursor-pointer"
+                  className="mt-4 w-full py-2 rounded-full text-xs font-medium text-[#4E4536] hover:text-[#10324E] transition-colors cursor-pointer"
                 >
                   Continua senza codice
                 </button>

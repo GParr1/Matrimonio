@@ -1,13 +1,8 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { addDoc, collection, deleteDoc, doc, updateDoc } from 'firebase/firestore';
-import { Loader2, Plus, Trash2, Pencil, Sparkles } from 'lucide-react';
+import { Plus, Trash2, Pencil, Sparkles } from 'lucide-react';
 import { db, handleFirestoreError, OperationType } from '../../lib/firebase';
 import { DEFAULT_DEMO_TABLES } from '../../config/weddingConfig';
-import {
-  scrollToFirstError,
-  validateNumberRange,
-  validateRequiredText,
-} from '../../utils/formValidation';
 import type { RsvpRecord, WeddingTable } from '../../types/wedding';
 
 interface AdminTablesTabProps {
@@ -17,7 +12,6 @@ interface AdminTablesTabProps {
 }
 
 export function AdminTablesTab({ tables, guests, onRefresh }: AdminTablesTabProps) {
-  const formRef = useRef<HTMLFormElement>(null);
   const [editing, setEditing] = useState<WeddingTable | null>(null);
   const [nome, setNome] = useState('');
   const [sottotitolo, setSottotitolo] = useState('');
@@ -25,16 +19,6 @@ export function AdminTablesTab({ tables, guests, onRefresh }: AdminTablesTabProp
   const [capienza, setCapienza] = useState(10);
   const [ordine, setOrdine] = useState(tables.length + 1);
   const [saving, setSaving] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-
-  const clearFieldError = (key: string) => {
-    setFieldErrors((prev) => {
-      if (!prev[key]) return prev;
-      const next = { ...prev };
-      delete next[key];
-      return next;
-    });
-  };
 
   const startEdit = (table: WeddingTable) => {
     setEditing(table);
@@ -43,10 +27,6 @@ export function AdminTablesTab({ tables, guests, onRefresh }: AdminTablesTabProp
     setDescrizione(table.descrizione || '');
     setCapienza(table.capienza);
     setOrdine(table.ordine);
-    setFieldErrors({});
-    window.requestAnimationFrame(() => {
-      formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
   };
 
   const resetForm = () => {
@@ -56,25 +36,11 @@ export function AdminTablesTab({ tables, guests, onRefresh }: AdminTablesTabProp
     setDescrizione('');
     setCapienza(10);
     setOrdine(tables.length + 1);
-    setFieldErrors({});
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const errors: Record<string, string> = {};
-    const nameErr = validateRequiredText(nome, 'Nome tavolo', 2);
-    if (nameErr) errors.nome = nameErr;
-    const capErr = validateNumberRange(Number(capienza), 'Capienza', 1, 30);
-    if (capErr) errors.capienza = capErr;
-    const ordErr = validateNumberRange(Number(ordine), 'Ordine', 0, 200);
-    if (ordErr) errors.ordine = ordErr;
-
-    setFieldErrors(errors);
-    if (Object.keys(errors).length > 0) {
-      scrollToFirstError(formRef.current);
-      return;
-    }
-
+    if (nome.trim().length < 2) return;
     setSaving(true);
     try {
       const payload = {
@@ -159,10 +125,8 @@ export function AdminTablesTab({ tables, guests, onRefresh }: AdminTablesTabProp
     <div className="space-y-8">
       {/* Form Creazione / Modifica Tavolo */}
       <form
-        ref={formRef}
-        noValidate
         onSubmit={handleSubmit}
-        className="bg-white border border-[#CDB88E] rounded-2xl shadow-sm p-6 space-y-4 scroll-mt-24"
+        className="bg-white border border-[#CDB88E] rounded-2xl shadow-sm p-6 space-y-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-serif text-2xl text-[#1F1B14]">
@@ -194,86 +158,41 @@ export function AdminTablesTab({ tables, guests, onRefresh }: AdminTablesTabProp
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div>
-            <input
-              type="text"
-              required
-              maxLength={100}
-              aria-invalid={Boolean(fieldErrors.nome)}
-              value={nome}
-              onChange={(e) => {
-                setNome(e.target.value);
-                clearFieldError('nome');
-              }}
-              placeholder="Nome tavolo * (es. Tavolo Kroton)"
-              className={`w-full px-3.5 py-2 rounded-xl border text-sm focus:outline-none ${
-                fieldErrors.nome
-                  ? 'border-[#9E2118] bg-[#FDF4F3]'
-                  : 'border-[#CDB88E] bg-[#F8F2E4]'
-              }`}
-            />
-            {fieldErrors.nome && (
-              <p data-field-error="true" role="alert" className="mt-1 text-xs font-medium text-[#9E2118]">
-                {fieldErrors.nome}
-              </p>
-            )}
-          </div>
+          <input
+            type="text"
+            required
+            maxLength={100}
+            value={nome}
+            onChange={(e) => setNome(e.target.value)}
+            placeholder="Nome tavolo (es. Tavolo Kroton)"
+            className="px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm"
+          />
           <input
             type="text"
             maxLength={160}
             value={sottotitolo}
             onChange={(e) => setSottotitolo(e.target.value)}
             placeholder="Sottotitolo (es. Magna Grecia)"
-            className="px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm self-start"
+            className="px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm"
           />
-          <div>
-            <input
-              type="number"
-              min={1}
-              max={30}
-              aria-invalid={Boolean(fieldErrors.capienza)}
-              value={capienza}
-              onChange={(e) => {
-                setCapienza(Number(e.target.value));
-                clearFieldError('capienza');
-              }}
-              aria-label="Capienza tavolo"
-              className={`w-full px-3.5 py-2 rounded-xl border text-sm tabular-nums focus:outline-none ${
-                fieldErrors.capienza
-                  ? 'border-[#9E2118] bg-[#FDF4F3]'
-                  : 'border-[#CDB88E] bg-[#F8F2E4]'
-              }`}
-            />
-            {fieldErrors.capienza && (
-              <p data-field-error="true" role="alert" className="mt-1 text-xs font-medium text-[#9E2118]">
-                {fieldErrors.capienza}
-              </p>
-            )}
-          </div>
-          <div>
-            <input
-              type="number"
-              min={0}
-              max={200}
-              aria-invalid={Boolean(fieldErrors.ordine)}
-              value={ordine}
-              onChange={(e) => {
-                setOrdine(Number(e.target.value));
-                clearFieldError('ordine');
-              }}
-              aria-label="Ordine di visualizzazione"
-              className={`w-full px-3.5 py-2 rounded-xl border text-sm tabular-nums focus:outline-none ${
-                fieldErrors.ordine
-                  ? 'border-[#9E2118] bg-[#FDF4F3]'
-                  : 'border-[#CDB88E] bg-[#F8F2E4]'
-              }`}
-            />
-            {fieldErrors.ordine && (
-              <p data-field-error="true" role="alert" className="mt-1 text-xs font-medium text-[#9E2118]">
-                {fieldErrors.ordine}
-              </p>
-            )}
-          </div>
+          <input
+            type="number"
+            min={1}
+            max={30}
+            value={capienza}
+            onChange={(e) => setCapienza(Number(e.target.value))}
+            aria-label="Capienza tavolo"
+            className="px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm tabular-nums"
+          />
+          <input
+            type="number"
+            min={0}
+            max={200}
+            value={ordine}
+            onChange={(e) => setOrdine(Number(e.target.value))}
+            aria-label="Ordine di visualizzazione"
+            className="px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm tabular-nums"
+          />
         </div>
 
         <div className="flex flex-col sm:flex-row gap-4">
@@ -298,14 +217,10 @@ export function AdminTablesTab({ tables, guests, onRefresh }: AdminTablesTabProp
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#2E4420] text-white text-sm font-medium hover:bg-[#213217] disabled:opacity-70 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#2E4420] text-white text-sm font-medium hover:bg-[#213217] disabled:opacity-60 cursor-pointer whitespace-nowrap"
             >
-              {saving ? (
-                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-              ) : (
-                <Plus className="w-4 h-4" aria-hidden="true" />
-              )}
-              <span>{saving ? 'Salvataggio...' : editing ? 'Aggiorna' : 'Aggiungi'}</span>
+              <Plus className="w-4 h-4" />
+              <span>{editing ? 'Aggiorna' : 'Aggiungi'}</span>
             </button>
           </div>
         </div>

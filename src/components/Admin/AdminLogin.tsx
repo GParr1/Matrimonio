@@ -1,52 +1,25 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { signInWithEmailAndPassword, signInWithPopup } from 'firebase/auth';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, AlertCircle, Loader2 } from 'lucide-react';
+import { ArrowLeft, AlertCircle } from 'lucide-react';
 import { auth, googleProvider } from '../../lib/firebase';
 import { WEDDING_CONFIG } from '../../config/weddingConfig';
-import { scrollToFirstError, validateEmail } from '../../utils/formValidation';
 import { OliveSprigMark } from '../GreekOrnament';
 
 export default function AdminLogin() {
-  const formRef = useRef<HTMLFormElement>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-
-  const clearFieldError = (key: string) => {
-    setFieldErrors((prev) => {
-      if (!prev[key]) return prev;
-      const next = { ...prev };
-      delete next[key];
-      return next;
-    });
-  };
 
   const handleEmailLogin = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
-    const errors: Record<string, string> = {};
-    const emailErr = validateEmail(email, true);
-    if (emailErr) errors.email = emailErr;
-    if (!password.trim()) {
-      errors.password = 'Inserisci la password.';
-    } else if (password.length < 6) {
-      errors.password = 'La password deve avere almeno 6 caratteri.';
-    }
-    setFieldErrors(errors);
-    if (Object.keys(errors).length > 0) {
-      scrollToFirstError(formRef.current);
-      return;
-    }
-
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email.trim(), password);
     } catch {
       setError('Credenziali non corrette. Verifica email e password e riprova.');
-      scrollToFirstError(formRef.current?.parentElement || document);
     } finally {
       setLoading(false);
     }
@@ -91,36 +64,23 @@ export default function AdminLogin() {
             </div>
           )}
 
-          <form ref={formRef} onSubmit={handleEmailLogin} noValidate className="space-y-4">
+          <form onSubmit={handleEmailLogin} className="space-y-4">
             <div>
               <label
                 htmlFor="admin-email"
                 className="block text-xs font-semibold tracking-[0.14em] uppercase text-[#10324E] mb-1.5"
               >
-                Email *
+                Email
               </label>
               <input
                 id="admin-email"
                 type="email"
                 required
                 autoComplete="email"
-                aria-invalid={Boolean(fieldErrors.email)}
                 value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  clearFieldError('email');
-                }}
-                className={`w-full px-3.5 py-2.5 rounded-2xl bg-white border text-sm focus:outline-none ${
-                  fieldErrors.email
-                    ? 'border-[#9E2118] bg-[#FDF4F3] focus:border-[#9E2118]'
-                    : 'border-[#CDB88E] focus:border-[#194B73]'
-                }`}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#CDB88E] text-sm focus:border-[#194B73] focus:outline-none"
               />
-              {fieldErrors.email && (
-                <p data-field-error="true" role="alert" className="mt-1 text-xs font-medium text-[#9E2118]">
-                  {fieldErrors.email}
-                </p>
-              )}
             </div>
 
             <div>
@@ -128,39 +88,25 @@ export default function AdminLogin() {
                 htmlFor="admin-password"
                 className="block text-xs font-semibold tracking-[0.14em] uppercase text-[#10324E] mb-1.5"
               >
-                Password *
+                Password
               </label>
               <input
                 id="admin-password"
                 type="password"
                 required
                 autoComplete="current-password"
-                aria-invalid={Boolean(fieldErrors.password)}
                 value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  clearFieldError('password');
-                }}
-                className={`w-full px-3.5 py-2.5 rounded-2xl bg-white border text-sm focus:outline-none ${
-                  fieldErrors.password
-                    ? 'border-[#9E2118] bg-[#FDF4F3] focus:border-[#9E2118]'
-                    : 'border-[#CDB88E] focus:border-[#194B73]'
-                }`}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#CDB88E] text-sm focus:border-[#194B73] focus:outline-none"
               />
-              {fieldErrors.password && (
-                <p data-field-error="true" role="alert" className="mt-1 text-xs font-medium text-[#9E2118]">
-                  {fieldErrors.password}
-                </p>
-              )}
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#2E4420] hover:bg-[#213217] disabled:opacity-70 text-white text-sm font-semibold tracking-wider uppercase transition-colors cursor-pointer"
+              className="w-full py-3 rounded-full bg-[#2E4420] hover:bg-[#213217] disabled:opacity-60 text-white text-sm font-semibold tracking-wider uppercase transition-colors cursor-pointer"
             >
-              {loading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-              <span>{loading ? 'Accesso in corso...' : 'Accedi'}</span>
+              {loading ? 'Accesso in corso...' : 'Accedi'}
             </button>
           </form>
 
@@ -174,10 +120,9 @@ export default function AdminLogin() {
             type="button"
             disabled={loading}
             onClick={handleGoogleLogin}
-            className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-[#C48F1A] hover:bg-[#F3D27A] disabled:opacity-70 text-[#10324E] text-sm font-bold transition-colors cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-full bg-[#C48F1A] hover:bg-[#F3D27A] text-[#10324E] text-sm font-bold transition-colors cursor-pointer"
           >
-            {loading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-            <span>{loading ? 'Attendi...' : 'Continua con Google'}</span>
+            Continua con Google
           </button>
 
           <div className="mt-7 pt-5 border-t border-[#CDB88E] text-center">

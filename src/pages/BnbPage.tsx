@@ -28,11 +28,9 @@ export default function BnbPage() {
             <h1 className="font-serif text-5xl sm:text-6xl font-medium text-white">
               Il tuo B&amp;B
             </h1>
-            <div className="greek-meander-border w-64 sm:w-80 md:w-[26rem] max-w-full mx-auto my-5" aria-hidden="true" />
+            <div className="greek-meander-border w-40 mx-auto my-5" aria-hidden="true" />
             <p className="text-[15px] text-[#F8F2E4]/95 leading-relaxed">
-              {invitation?.haBnB
-                ? 'Per chi viene da lontano desideriamo rendere il soggiorno sereno e speciale: la notte del matrimonio è offerta da noi.'
-                : 'Informazioni utili per soggiornare comodamente nei pressi della Chiesa di San Domenico a Lamezia Terme.'}
+              Per chi viene da lontano desideriamo rendere il soggiorno sereno e speciale: la notte del matrimonio è offerta da noi.
             </p>
           </div>
         </div>
@@ -42,58 +40,36 @@ export default function BnbPage() {
             <div className="bg-[#FCF9F1] border-2 border-[#C48F1A] rounded-3xl shadow-sm p-8 sm:p-10 text-center">
               <KeyRound className="w-10 h-10 text-[#194B73] mx-auto mb-4" aria-hidden="true" />
               <h2 className="font-serif text-3xl text-[#10324E]">
-                Accedi con il tuo codice invito
+                Sezione riservata agli invitati con codice
               </h2>
               <p className="mt-3 text-sm text-[#4E4536] max-w-md mx-auto leading-relaxed">
-                Per trovare facilmente una struttura comoda, ti consigliamo la zona del centro storico di Nicastro (Lamezia Terme), a pochi passi dalla Chiesa di San Domenico e a circa 15 minuti da Tenuta Balzano a Maida. Se hai un codice d’invito personale, inseriscilo per visualizzare eventuali dettagli dedicati al tuo invito.
+                Inserisci il tuo codice d’invito personale per verificare se hai una sistemazione B&amp;B riservata per la notte del matrimonio.
               </p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <a
-                  href="https://www.google.com/maps/search/?api=1&query=B%26B+vicino+Chiesa+di+San+Domenico+Nicastro+Lamezia+Terme"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2E4420] text-white text-sm font-semibold hover:bg-[#213217] transition-colors"
-                >
-                  <span>Cerca B&amp;B vicini alla Chiesa</span>
-                  <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                </a>
-                <button
-                  type="button"
-                  onClick={openModal}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#194B73] text-white text-sm font-semibold tracking-wider uppercase hover:bg-[#10324E] transition-colors cursor-pointer"
-                >
-                  <KeyRound className="w-4 h-4" aria-hidden="true" />
-                  <span>Inserisci codice</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={openModal}
+                className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#194B73] text-white text-sm font-semibold tracking-wider uppercase hover:bg-[#10324E] transition-colors cursor-pointer"
+              >
+                <KeyRound className="w-4 h-4" aria-hidden="true" />
+                <span>Inserisci codice invito</span>
+              </button>
             </div>
           ) : !invitation.haBnB ? (
             <div className="bg-[#FCF9F1] border border-[#CDB88E] rounded-3xl shadow-sm p-8 sm:p-10 text-center">
               <BedDouble className="w-10 h-10 text-[#6B4A08] mx-auto mb-4" aria-hidden="true" />
               <h2 className="font-serif text-3xl text-[#10324E]">
-                Consigli per soggiornare vicino alla Chiesa
+                Nessun pernottamento B&amp;B associato
               </h2>
               <p className="mt-3 text-sm text-[#4E4536] max-w-md mx-auto leading-relaxed">
-                Ti consigliamo volentieri di cercare un B&amp;B nel centro storico di Nicastro (Lamezia Terme), nei pressi della Chiesa di San Domenico: sarai comodissimo per la cerimonia e a circa 15 minuti in auto da Tenuta Balzano a Maida. Per consigli su misura, scrivici pure dalla pagina Contatti!
+                Per il codice <strong>{invitation.codice}</strong> non è attualmente prevista una sistemazione B&amp;B offerta dagli sposi. Se hai bisogno di consigli su strutture nei dintorni di Lamezia Terme o Maida, scrivici dalla pagina Contatti.
               </p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <a
-                  href="https://www.google.com/maps/search/?api=1&query=B%26B+vicino+Chiesa+di+San+Domenico+Nicastro+Lamezia+Terme"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2E4420] text-white text-sm font-semibold hover:bg-[#213217] transition-colors"
-                >
-                  <span>Cerca B&amp;B su Maps</span>
-                  <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                </a>
-                <Link
-                  to="/contatti"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#194B73] text-white text-sm font-semibold hover:bg-[#10324E] transition-colors"
-                >
-                  <span>Vai ai Contatti</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </Link>
-              </div>
+              <Link
+                to="/contatti"
+                className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#194B73] text-white text-sm font-semibold hover:bg-[#10324E] transition-colors"
+              >
+                <span>Vai ai Contatti</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
             </div>
           ) : (
             <div className="space-y-8">
@@ -102,13 +78,10 @@ export default function BnbPage() {
                 <Info className="w-5 h-5 text-[#6B4A08] shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="text-sm text-[#10324E] leading-relaxed">
                   <p className="font-bold">
-                    Pernottamento offerto dagli sposi: notte del matrimonio (9 → 10 Maggio 2027)
+                    Pernottamento offerto dagli sposi: solo la notte del matrimonio (9 → 10 Maggio 2027)
                   </p>
                   <p className="mt-1 text-[#4E4536]">
-                    Se desiderate arrivare prima o fermarvi più giorni in Calabria, potete prolungare il soggiorno contattando direttamente la struttura assegnata (le notti extra saranno a vostro carico).
-                  </p>
-                  <p className="mt-1.5 text-[#194B73] font-medium">
-                    Per chi arriva senza auto stiamo organizzando una navetta dalla Chiesa di San Domenico a Tenuta Balzano e, al rientro, dal ricevimento fino al B&amp;B.
+                    Se desiderate fermarvi più giorni in Calabria, potrete prolungare il soggiorno direttamente con la struttura assegnata saldando le notti extra a vostro carico.
                   </p>
                 </div>
               </div>

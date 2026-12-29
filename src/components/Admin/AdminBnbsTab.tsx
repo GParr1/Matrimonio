@@ -1,14 +1,7 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { addDoc, collection, deleteDoc, doc, updateDoc } from 'firebase/firestore';
-import { BedDouble, Download, Loader2, MapPin, Pencil, Plus, Trash2, Upload } from 'lucide-react';
+import { BedDouble, Download, MapPin, Pencil, Plus, Trash2, Upload } from 'lucide-react';
 import { db, handleFirestoreError, OperationType } from '../../lib/firebase';
-import {
-  scrollToFirstError,
-  validateHttpsUrl,
-  validateNumberRange,
-  validatePhone,
-  validateRequiredText,
-} from '../../utils/formValidation';
 import type { BnbStructure, Invitation } from '../../types/wedding';
 
 interface AdminBnbsTabProps {
@@ -69,16 +62,6 @@ export function AdminBnbsTab({ bnbs, invitations, onRefresh }: AdminBnbsTabProps
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState('');
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-
-  const clearFieldError = (key: string) => {
-    setFieldErrors((prev) => {
-      if (!prev[key]) return prev;
-      const next = { ...prev };
-      delete next[key];
-      return next;
-    });
-  };
 
   const resetForm = () => {
     setEditing(null);
@@ -91,7 +74,6 @@ export function AdminBnbsTab({ bnbs, invitations, onRefresh }: AdminBnbsTabProps
     setCapienzaCamere(5);
     setMapsUrl('');
     setNote('');
-    setFieldErrors({});
   };
 
   const startEdit = (bnb: BnbStructure) => {
@@ -106,7 +88,6 @@ export function AdminBnbsTab({ bnbs, invitations, onRefresh }: AdminBnbsTabProps
     setMapsUrl(bnb.mapsUrl || '');
     setNote(bnb.note || '');
     setFeedback('');
-    setFieldErrors({});
 
     window.requestAnimationFrame(() => {
       formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -116,26 +97,7 @@ export function AdminBnbsTab({ bnbs, invitations, onRefresh }: AdminBnbsTabProps
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const errors: Record<string, string> = {};
-    const nameErr = validateRequiredText(nome, 'Nome struttura', 2);
-    if (nameErr) errors.nome = nameErr;
-    const addrErr = validateRequiredText(indirizzo, 'Indirizzo', 2);
-    if (addrErr) errors.indirizzo = addrErr;
-    const cityErr = validateRequiredText(citta, 'Città', 2);
-    if (cityErr) errors.citta = cityErr;
-    const phoneErr = validatePhone(telefono, false);
-    if (phoneErr) errors.telefono = phoneErr;
-    const mapsErr = validateHttpsUrl(mapsUrl, false);
-    if (mapsErr) errors.mapsUrl = mapsErr;
-    const roomsErr = validateNumberRange(Number(capienzaCamere), 'Camere', 1, 100);
-    if (roomsErr) errors.capienzaCamere = roomsErr;
-
-    setFieldErrors(errors);
-    if (Object.keys(errors).length > 0) {
-      setFeedback('Controlla i campi evidenziati prima di salvare.');
-      scrollToFirstError(formRef.current);
-      return;
-    }
+    if (nome.trim().length < 2 || indirizzo.trim().length < 2 || citta.trim().length < 2) return;
 
     const safeMapsUrl = sanitizeHttpsUrl(mapsUrl);
     setSaving(true);
@@ -345,7 +307,6 @@ export function AdminBnbsTab({ bnbs, invitations, onRefresh }: AdminBnbsTabProps
       {/* Form Creazione / Modifica B&B + Import CSV anti-duplicato */}
       <form
         ref={formRef}
-        noValidate
         onSubmit={handleSubmit}
         className={`bg-white border-2 rounded-3xl shadow-sm p-6 space-y-4 scroll-mt-24 transition-colors ${
           editing ? 'border-[#C48F1A] bg-[#FCF9F1]' : 'border-[#2E4420]/30'
@@ -390,109 +351,49 @@ export function AdminBnbsTab({ bnbs, invitations, onRefresh }: AdminBnbsTabProps
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div>
-            <input
-              ref={nameInputRef}
-              type="text"
-              required
-              maxLength={140}
-              aria-invalid={Boolean(fieldErrors.nome)}
-              value={nome}
-              onChange={(e) => {
-                setNome(e.target.value);
-                clearFieldError('nome');
-              }}
-              placeholder="Nome struttura * (es. B&B Ulivi Antichi)"
-              className={`w-full px-3.5 py-2 rounded-xl border text-sm focus:outline-none ${
-                fieldErrors.nome
-                  ? 'border-[#9E2118] bg-[#FDF4F3]'
-                  : 'border-[#CDB88E] bg-[#F8F2E4]'
-              }`}
-            />
-            {fieldErrors.nome && (
-              <p data-field-error="true" role="alert" className="mt-1 text-xs font-medium text-[#9E2118]">
-                {fieldErrors.nome}
-              </p>
-            )}
-          </div>
-          <div>
-            <input
-              type="text"
-              required
-              maxLength={220}
-              aria-invalid={Boolean(fieldErrors.indirizzo)}
-              value={indirizzo}
-              onChange={(e) => {
-                setIndirizzo(e.target.value);
-                clearFieldError('indirizzo');
-              }}
-              placeholder="Indirizzo completo *"
-              className={`w-full px-3.5 py-2 rounded-xl border text-sm focus:outline-none ${
-                fieldErrors.indirizzo
-                  ? 'border-[#9E2118] bg-[#FDF4F3]'
-                  : 'border-[#CDB88E] bg-[#F8F2E4]'
-              }`}
-            />
-            {fieldErrors.indirizzo && (
-              <p data-field-error="true" role="alert" className="mt-1 text-xs font-medium text-[#9E2118]">
-                {fieldErrors.indirizzo}
-              </p>
-            )}
-          </div>
-          <div>
-            <input
-              type="text"
-              required
-              maxLength={100}
-              aria-invalid={Boolean(fieldErrors.citta)}
-              value={citta}
-              onChange={(e) => {
-                setCitta(e.target.value);
-                clearFieldError('citta');
-              }}
-              placeholder="Città * (es. Maida / Lamezia Terme)"
-              className={`w-full px-3.5 py-2 rounded-xl border text-sm focus:outline-none ${
-                fieldErrors.citta
-                  ? 'border-[#9E2118] bg-[#FDF4F3]'
-                  : 'border-[#CDB88E] bg-[#F8F2E4]'
-              }`}
-            />
-            {fieldErrors.citta && (
-              <p data-field-error="true" role="alert" className="mt-1 text-xs font-medium text-[#9E2118]">
-                {fieldErrors.citta}
-              </p>
-            )}
-          </div>
-          <div>
-            <input
-              type="tel"
-              maxLength={40}
-              aria-invalid={Boolean(fieldErrors.telefono)}
-              value={telefono}
-              onChange={(e) => {
-                setTelefono(e.target.value);
-                clearFieldError('telefono');
-              }}
-              placeholder="Telefono struttura"
-              className={`w-full px-3.5 py-2 rounded-xl border text-sm focus:outline-none ${
-                fieldErrors.telefono
-                  ? 'border-[#9E2118] bg-[#FDF4F3]'
-                  : 'border-[#CDB88E] bg-[#F8F2E4]'
-              }`}
-            />
-            {fieldErrors.telefono && (
-              <p data-field-error="true" role="alert" className="mt-1 text-xs font-medium text-[#9E2118]">
-                {fieldErrors.telefono}
-              </p>
-            )}
-          </div>
+          <input
+            ref={nameInputRef}
+            type="text"
+            required
+            maxLength={140}
+            value={nome}
+            onChange={(e) => setNome(e.target.value)}
+            placeholder="Nome struttura (es. B&B Ulivi Antichi)"
+            className="px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm"
+          />
+          <input
+            type="text"
+            required
+            maxLength={220}
+            value={indirizzo}
+            onChange={(e) => setIndirizzo(e.target.value)}
+            placeholder="Indirizzo completo"
+            className="px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm"
+          />
+          <input
+            type="text"
+            required
+            maxLength={100}
+            value={citta}
+            onChange={(e) => setCitta(e.target.value)}
+            placeholder="Città (es. Maida / Lamezia Terme)"
+            className="px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm"
+          />
+          <input
+            type="tel"
+            maxLength={40}
+            value={telefono}
+            onChange={(e) => setTelefono(e.target.value)}
+            placeholder="Telefono struttura"
+            className="px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm"
+          />
           <input
             type="text"
             maxLength={80}
             value={checkIn}
             onChange={(e) => setCheckIn(e.target.value)}
             placeholder="Orario check-in"
-            className="px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm self-start"
+            className="px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm"
           />
           <input
             type="text"
@@ -500,59 +401,29 @@ export function AdminBnbsTab({ bnbs, invitations, onRefresh }: AdminBnbsTabProps
             value={checkOut}
             onChange={(e) => setCheckOut(e.target.value)}
             placeholder="Orario check-out"
-            className="px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm self-start"
+            className="px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <input
-              type="number"
-              min={1}
-              max={100}
-              aria-invalid={Boolean(fieldErrors.capienzaCamere)}
-              value={capienzaCamere}
-              onChange={(e) => {
-                setCapienzaCamere(Number(e.target.value));
-                clearFieldError('capienzaCamere');
-              }}
-              aria-label="Numero camere riservate"
-              placeholder="Camere"
-              className={`w-full px-3.5 py-2 rounded-xl border text-sm tabular-nums focus:outline-none ${
-                fieldErrors.capienzaCamere
-                  ? 'border-[#9E2118] bg-[#FDF4F3]'
-                  : 'border-[#CDB88E] bg-[#F8F2E4]'
-              }`}
-            />
-            {fieldErrors.capienzaCamere && (
-              <p data-field-error="true" role="alert" className="mt-1 text-xs font-medium text-[#9E2118]">
-                {fieldErrors.capienzaCamere}
-              </p>
-            )}
-          </div>
-          <div className="sm:col-span-2">
-            <input
-              type="url"
-              maxLength={512}
-              aria-invalid={Boolean(fieldErrors.mapsUrl)}
-              value={mapsUrl}
-              onChange={(e) => {
-                setMapsUrl(e.target.value);
-                clearFieldError('mapsUrl');
-              }}
-              placeholder="Link Google Maps (https://...)"
-              className={`w-full px-3.5 py-2 rounded-xl border text-sm focus:outline-none ${
-                fieldErrors.mapsUrl
-                  ? 'border-[#9E2118] bg-[#FDF4F3]'
-                  : 'border-[#CDB88E] bg-[#F8F2E4]'
-              }`}
-            />
-            {fieldErrors.mapsUrl && (
-              <p data-field-error="true" role="alert" className="mt-1 text-xs font-medium text-[#9E2118]">
-                {fieldErrors.mapsUrl}
-              </p>
-            )}
-          </div>
+          <input
+            type="number"
+            min={1}
+            max={100}
+            value={capienzaCamere}
+            onChange={(e) => setCapienzaCamere(Number(e.target.value))}
+            aria-label="Numero camere riservate"
+            placeholder="Camere"
+            className="px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm tabular-nums"
+          />
+          <input
+            type="url"
+            maxLength={512}
+            value={mapsUrl}
+            onChange={(e) => setMapsUrl(e.target.value)}
+            placeholder="Link Google Maps (https://...)"
+            className="sm:col-span-2 px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm"
+          />
         </div>
 
         <div className="flex flex-col sm:flex-row gap-4">
@@ -577,14 +448,10 @@ export function AdminBnbsTab({ bnbs, invitations, onRefresh }: AdminBnbsTabProps
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#2E4420] text-white text-sm font-semibold hover:bg-[#213217] disabled:opacity-70 cursor-pointer whitespace-nowrap transition-colors"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#2E4420] text-white text-sm font-semibold hover:bg-[#213217] disabled:opacity-60 cursor-pointer whitespace-nowrap transition-colors"
             >
-              {saving ? (
-                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-              ) : (
-                <Plus className="w-4 h-4" aria-hidden="true" />
-              )}
-              <span>{saving ? 'Salvataggio...' : editing ? 'Aggiorna' : 'Aggiungi B&B'}</span>
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              <span>{editing ? 'Aggiorna' : 'Aggiungi B&B'}</span>
             </button>
           </div>
         </div>

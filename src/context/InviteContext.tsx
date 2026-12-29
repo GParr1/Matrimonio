@@ -8,38 +8,10 @@ import {
   type ReactNode,
 } from 'react';
 import { DEMO_INVITATION } from '../config/weddingConfig';
-import type { AttendanceStatus, BnbStructure, Invitation } from '../types/wedding';
-import type { LocalRsvpRecord } from '../utils/tableauMatcher';
+import type { BnbStructure, Invitation } from '../types/wedding';
 
 const STORAGE_KEY = 'echi_invite_code_v1';
 const SKIP_KEY = 'echi_invite_skipped_v1';
-const RSVP_STATUS_KEY = 'echi_rsvp_status_v1';
-
-function readLocalRsvpMap(): Record<string, LocalRsvpRecord> {
-  try {
-    const raw = window.localStorage.getItem(RSVP_STATUS_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as unknown;
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-      return parsed as Record<string, LocalRsvpRecord>;
-    }
-  } catch {
-    // ignore storage errors
-  }
-  return {};
-}
-
-function writeLocalRsvpRecord(record: LocalRsvpRecord): void {
-  try {
-    const current = readLocalRsvpMap();
-    const key = normalizeInviteCode(record.codiceInvito);
-    if (!key) return;
-    current[key] = { ...record, codiceInvito: key };
-    window.localStorage.setItem(RSVP_STATUS_KEY, JSON.stringify(current));
-  } catch {
-    // ignore storage errors
-  }
-}
 
 export function normalizeInviteCode(raw: string): string {
   return raw
@@ -54,13 +26,6 @@ interface InviteContextValue {
   invitation: Invitation | null;
   assignedBnb: BnbStructure | null;
   loadingBnb: boolean;
-  localRsvp: LocalRsvpRecord | null;
-  recordLocalRsvp: (record: {
-    codiceInvito: string;
-    partecipa: AttendanceStatus;
-    nomeReferente: string;
-    numeroPartecipanti: number;
-  }) => void;
   isModalOpen: boolean;
   openModal: () => void;
   closeModal: (markSkipped?: boolean) => void;
@@ -89,40 +54,7 @@ export function InviteProvider({ children }: { children: ReactNode }) {
   const [invitation, setInvitation] = useState<Invitation | null>(null);
   const [assignedBnb, setAssignedBnb] = useState<BnbStructure | null>(null);
   const [loadingBnb, setLoadingBnb] = useState(false);
-  const [localRsvp, setLocalRsvp] = useState<LocalRsvpRecord | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  // Sync local RSVP status whenever the active invitation changes
-  useEffect(() => {
-    if (!invitation?.codice) {
-      setLocalRsvp(null);
-      return;
-    }
-    const map = readLocalRsvpMap();
-    setLocalRsvp(map[normalizeInviteCode(invitation.codice)] ?? null);
-  }, [invitation?.codice]);
-
-  const recordLocalRsvp = useCallback(
-    (input: {
-      codiceInvito: string;
-      partecipa: AttendanceStatus;
-      nomeReferente: string;
-      numeroPartecipanti: number;
-    }) => {
-      const code = normalizeInviteCode(input.codiceInvito);
-      if (!code) return;
-      const record: LocalRsvpRecord = {
-        codiceInvito: code,
-        partecipa: input.partecipa,
-        nomeReferente: input.nomeReferente.trim().slice(0, 140),
-        numeroPartecipanti: input.partecipa === 'si' ? Math.max(1, input.numeroPartecipanti) : 0,
-        updatedAt: new Date().toISOString(),
-      };
-      writeLocalRsvpRecord(record);
-      setLocalRsvp(record);
-    },
-    []
-  );
 
   const fetchInvitationByCode = useCallback(async (code: string): Promise<Invitation | null> => {
     try {
@@ -245,7 +177,6 @@ export function InviteProvider({ children }: { children: ReactNode }) {
   const clearInvitation = useCallback(() => {
     setInvitation(null);
     setAssignedBnb(null);
-    setLocalRsvp(null);
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -258,8 +189,6 @@ export function InviteProvider({ children }: { children: ReactNode }) {
       invitation,
       assignedBnb,
       loadingBnb,
-      localRsvp,
-      recordLocalRsvp,
       isModalOpen,
       openModal,
       closeModal,
@@ -270,8 +199,6 @@ export function InviteProvider({ children }: { children: ReactNode }) {
       invitation,
       assignedBnb,
       loadingBnb,
-      localRsvp,
-      recordLocalRsvp,
       isModalOpen,
       openModal,
       closeModal,

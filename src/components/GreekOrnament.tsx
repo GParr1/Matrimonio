@@ -24,7 +24,7 @@ export function SectionHeading({
       </h2>
       <div
         aria-hidden="true"
-        className={`mt-5 ${tone === 'ceramic' ? 'greek-meander-ceramic' : 'greek-meander-border'} w-64 sm:w-80 md:w-[26rem] max-w-full ${isCentered ? 'mx-auto' : ''}`}
+        className={`mt-5 ${tone === 'ceramic' ? 'greek-meander-ceramic' : 'greek-meander-border'} w-40 ${isCentered ? 'mx-auto' : ''}`}
       />
       {subtitle && (
         <p className="mt-5 text-[15px] leading-relaxed text-[#4E4536] font-sans">

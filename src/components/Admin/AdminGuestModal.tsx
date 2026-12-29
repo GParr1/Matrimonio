@@ -1,13 +1,6 @@
-import { useRef, useState, type FormEvent } from 'react';
-import { Loader2, X } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { X } from 'lucide-react';
 import { DIETARY_LABELS } from '../../config/weddingConfig';
-import {
-  scrollToFirstError,
-  validateEmail,
-  validateNumberRange,
-  validatePhone,
-  validateRequiredText,
-} from '../../utils/formValidation';
 import type { AttendanceStatus, DietaryPreference, RsvpPayload, RsvpRecord, WeddingTable } from '../../types/wedding';
 
 interface AdminGuestModalProps {
@@ -33,44 +26,11 @@ export function AdminGuestModal({ guest, tables, onClose, onSave }: AdminGuestMo
   const [allergie, setAllergie] = useState(guest?.allergie ?? '');
   const [messaggio, setMessaggio] = useState(guest?.messaggio ?? '');
   const [tavoloId, setTavoloId] = useState(guest?.tavoloId ?? '');
-  const formRef = useRef<HTMLFormElement>(null);
   const [saving, setSaving] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-
-  const clearFieldError = (key: string) => {
-    setFieldErrors((prev) => {
-      if (!prev[key]) return prev;
-      const next = { ...prev };
-      delete next[key];
-      return next;
-    });
-  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const errors: Record<string, string> = {};
-    const nameErr = validateRequiredText(nome, 'Nome e Cognome', 2);
-    if (nameErr) errors.nome = nameErr;
-
-    const emailErr = validateEmail(email, false);
-    if (emailErr) errors.email = emailErr;
-
-    const phoneErr = validatePhone(telefono, false);
-    if (phoneErr) errors.telefono = phoneErr;
-
-    if (partecipa === 'si') {
-      const countErr = validateNumberRange(Number(numeroPartecipanti), 'Partecipanti totali', 1, 15);
-      if (countErr) errors.numeroPartecipanti = countErr;
-    }
-    const kidsErr = validateNumberRange(Number(bambini), 'Bambini', 0, 10);
-    if (kidsErr) errors.bambini = kidsErr;
-
-    setFieldErrors(errors);
-    if (Object.keys(errors).length > 0) {
-      scrollToFirstError(formRef.current);
-      return;
-    }
-
+    if (nome.trim().length < 2) return;
     setSaving(true);
     try {
       await onSave(
@@ -123,7 +83,7 @@ export function AdminGuestModal({ guest, tables, onClose, onSave }: AdminGuestMo
           </button>
         </div>
 
-        <form ref={formRef} noValidate onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
               <label className="block text-xs font-semibold uppercase tracking-wider text-[#4E4536] mb-1">
@@ -133,23 +93,10 @@ export function AdminGuestModal({ guest, tables, onClose, onSave }: AdminGuestMo
                 type="text"
                 required
                 maxLength={140}
-                aria-invalid={Boolean(fieldErrors.nome)}
                 value={nome}
-                onChange={(e) => {
-                  setNome(e.target.value);
-                  clearFieldError('nome');
-                }}
-                className={`w-full px-3.5 py-2 rounded-xl border text-sm focus:outline-none ${
-                  fieldErrors.nome
-                    ? 'border-[#9E2118] bg-[#FDF4F3]'
-                    : 'border-[#CDB88E] bg-[#F8F2E4]'
-                }`}
+                onChange={(e) => setNome(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm"
               />
-              {fieldErrors.nome && (
-                <p data-field-error="true" role="alert" className="mt-1 text-xs font-medium text-[#9E2118]">
-                  {fieldErrors.nome}
-                </p>
-              )}
             </div>
 
             <div>
@@ -193,23 +140,10 @@ export function AdminGuestModal({ guest, tables, onClose, onSave }: AdminGuestMo
                 type="number"
                 min={0}
                 max={15}
-                aria-invalid={Boolean(fieldErrors.numeroPartecipanti)}
                 value={numeroPartecipanti}
-                onChange={(e) => {
-                  setNumeroPartecipanti(Number(e.target.value));
-                  clearFieldError('numeroPartecipanti');
-                }}
-                className={`w-full px-3.5 py-2 rounded-xl border text-sm tabular-nums focus:outline-none ${
-                  fieldErrors.numeroPartecipanti
-                    ? 'border-[#9E2118] bg-[#FDF4F3]'
-                    : 'border-[#CDB88E] bg-[#F8F2E4]'
-                }`}
+                onChange={(e) => setNumeroPartecipanti(Number(e.target.value))}
+                className="w-full px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm tabular-nums"
               />
-              {fieldErrors.numeroPartecipanti && (
-                <p data-field-error="true" role="alert" className="mt-1 text-xs font-medium text-[#9E2118]">
-                  {fieldErrors.numeroPartecipanti}
-                </p>
-              )}
             </div>
 
             <div>
@@ -220,23 +154,10 @@ export function AdminGuestModal({ guest, tables, onClose, onSave }: AdminGuestMo
                 type="number"
                 min={0}
                 max={10}
-                aria-invalid={Boolean(fieldErrors.bambini)}
                 value={bambini}
-                onChange={(e) => {
-                  setBambini(Number(e.target.value));
-                  clearFieldError('bambini');
-                }}
-                className={`w-full px-3.5 py-2 rounded-xl border text-sm tabular-nums focus:outline-none ${
-                  fieldErrors.bambini
-                    ? 'border-[#9E2118] bg-[#FDF4F3]'
-                    : 'border-[#CDB88E] bg-[#F8F2E4]'
-                }`}
+                onChange={(e) => setBambini(Number(e.target.value))}
+                className="w-full px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm tabular-nums"
               />
-              {fieldErrors.bambini && (
-                <p data-field-error="true" role="alert" className="mt-1 text-xs font-medium text-[#9E2118]">
-                  {fieldErrors.bambini}
-                </p>
-              )}
             </div>
 
             <div className="sm:col-span-2">
@@ -289,24 +210,10 @@ export function AdminGuestModal({ guest, tables, onClose, onSave }: AdminGuestMo
               <input
                 type="email"
                 maxLength={160}
-                aria-invalid={Boolean(fieldErrors.email)}
                 value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  clearFieldError('email');
-                }}
-                placeholder="nome@esempio.it"
-                className={`w-full px-3.5 py-2 rounded-xl border text-sm focus:outline-none ${
-                  fieldErrors.email
-                    ? 'border-[#9E2118] bg-[#FDF4F3]'
-                    : 'border-[#CDB88E] bg-[#F8F2E4]'
-                }`}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm"
               />
-              {fieldErrors.email && (
-                <p data-field-error="true" role="alert" className="mt-1 text-xs font-medium text-[#9E2118]">
-                  {fieldErrors.email}
-                </p>
-              )}
             </div>
 
             <div>
@@ -316,24 +223,10 @@ export function AdminGuestModal({ guest, tables, onClose, onSave }: AdminGuestMo
               <input
                 type="tel"
                 maxLength={40}
-                aria-invalid={Boolean(fieldErrors.telefono)}
                 value={telefono}
-                onChange={(e) => {
-                  setTelefono(e.target.value);
-                  clearFieldError('telefono');
-                }}
-                placeholder="+39 340 123 4567"
-                className={`w-full px-3.5 py-2 rounded-xl border text-sm focus:outline-none ${
-                  fieldErrors.telefono
-                    ? 'border-[#9E2118] bg-[#FDF4F3]'
-                    : 'border-[#CDB88E] bg-[#F8F2E4]'
-                }`}
+                onChange={(e) => setTelefono(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm"
               />
-              {fieldErrors.telefono && (
-                <p data-field-error="true" role="alert" className="mt-1 text-xs font-medium text-[#9E2118]">
-                  {fieldErrors.telefono}
-                </p>
-              )}
             </div>
 
             <div className="sm:col-span-2">
@@ -361,10 +254,9 @@ export function AdminGuestModal({ guest, tables, onClose, onSave }: AdminGuestMo
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center justify-center gap-2 px-6 py-2 rounded-full bg-[#2E4420] text-white text-sm font-medium hover:bg-[#213217] disabled:opacity-70 cursor-pointer"
+              className="px-6 py-2 rounded-full bg-[#2E4420] text-white text-sm font-medium hover:bg-[#213217] disabled:opacity-60 cursor-pointer"
             >
-              {saving && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-              <span>{saving ? 'Salvataggio...' : 'Salva'}</span>
+              {saving ? 'Salvataggio...' : 'Salva'}
             </button>
           </div>
         </form>

@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useRef } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { InviteProvider } from './context/InviteContext';
 import { InviteCodeModal } from './components/InviteCodeModal';
@@ -15,27 +15,11 @@ const ContactsPage = lazy(() => import('./pages/ContactsPage'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 const WeddingAssistantWidget = lazy(() => import('./components/WeddingAssistantWidget'));
 
-function ScrollToTop() {
-  const { pathname, search } = useLocation();
-  const prevRouteRef = useRef(`${pathname}${search}`);
-
-  useEffect(() => {
-    const current = `${pathname}${search}`;
-    if (prevRouteRef.current !== current) {
-      prevRouteRef.current = current;
-      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-    }
-  }, [pathname, search]);
-
-  return null;
-}
-
 export default function App() {
   return (
     <ErrorBoundary>
       <InviteProvider>
         <BrowserRouter>
-          <ScrollToTop />
           <InviteCodeModal />
           <Suspense
             fallback={
