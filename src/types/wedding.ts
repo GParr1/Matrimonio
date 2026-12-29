@@ -96,8 +96,12 @@ export interface GalleryPhoto {
   id: string;
   url: string;
   storagePath?: string;
+  driveFileId?: string;
   didascalia?: string;
   autore: string;
+  codiceInvito?: string;
+  mimeType?: 'image/jpeg' | 'image/png' | 'image/webp';
+  dimensioneBytes?: number;
   categoria: PhotoCategory;
   approvata: boolean;
   dataCaricamento: string;

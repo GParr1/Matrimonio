@@ -1,6 +1,13 @@
 import { useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { deleteDoc, doc, setDoc, updateDoc } from 'firebase/firestore';
 import {
+  scrollToFirstError,
+  validateInviteCode,
+  validateNumberRange,
+  validatePhone,
+  validateRequiredText,
+} from '../../utils/formValidation';
+import {
   AlertTriangle,
   BedDouble,
   Check,
@@ -9,6 +16,7 @@ import {
   Copy,
   Download,
   Gift,
+  Loader2,
   MessageCircle,
   MessageSquare,
   Pencil,
@@ -231,6 +239,16 @@ export function AdminInvitationsTab({
   const [feedback, setFeedback] = useState('');
   const [copiedKey, setCopiedKey] = useState('');
   const [filter, setFilter] = useState<InviteFilter>('tutti');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const clearFieldError = (key: string) => {
+    setFieldErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
 
   const rsvpByCode = useMemo(() => {
     const map = new Map<string, RsvpRecord>();
@@ -323,6 +341,7 @@ export function AdminInvitationsTab({
     setMessaggioBenvenuto(inv.messaggioBenvenuto || '');
     setNoteBnb(inv.noteBnb || '');
     setFeedback('');
+    setFieldErrors({});
 
     window.requestAnimationFrame(() => {
       formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -357,11 +376,35 @@ export function AdminInvitationsTab({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    const errors: Record<string, string> = {};
+    const nameErr = validateRequiredText(nomeVisualizzato, 'Famiglia / Nome', 2);
+    if (nameErr) errors.nomeVisualizzato = nameErr;
+
+    const phoneErr = validatePhone(telefono, false);
+    if (phoneErr) errors.telefono = phoneErr;
+
     const cleanCode = normalizeInviteCode(codice || generateRandomCode(nomeVisualizzato));
-    if (cleanCode.length < 3 || nomeVisualizzato.trim().length < 2) {
-      setFeedback('Inserisci almeno nome/famiglia e codice invito (min. 3 caratteri).');
+    if (codice.trim()) {
+      const codeErr = validateInviteCode(codice, false);
+      if (codeErr) errors.codice = codeErr;
+    } else if (cleanCode.length < 3) {
+      errors.codice = 'Inserisci un codice invito valido (min. 3 caratteri).';
+    }
+
+    const adultiErr = validateNumberRange(Number(adulti), 'Adulti', 0, 20);
+    if (adultiErr) errors.adulti = adultiErr;
+    const bambiniErr = validateNumberRange(Number(bambini), 'Bambini', 0, 20);
+    if (bambiniErr) errors.bambini = bambiniErr;
+    const bombErr = validateNumberRange(Number(bomboniere), 'Bomboniere', 0, 20);
+    if (bombErr) errors.bomboniere = bombErr;
+
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setFeedback('Controlla i campi evidenziati prima di salvare la famiglia.');
+      scrollToFirstError(formRef.current);
       return;
     }
+
     setSaving(true);
     setFeedback('');
     try {
@@ -820,6 +863,7 @@ export function AdminInvitationsTab({
       {/* Form + Import CSV */}
       <form
         ref={formRef}
+        noValidate
         onSubmit={handleSubmit}
         className={`border-2 rounded-3xl shadow-sm p-6 space-y-4 scroll-mt-24 transition-colors ${
           editing ? 'bg-[#FCF9F1] border-[#C48F1A]' : 'bg-white border-[#194B73]/30'
@@ -884,11 +928,24 @@ export function AdminInvitationsTab({
               type="text"
               required
               maxLength={140}
+              aria-invalid={Boolean(fieldErrors.nomeVisualizzato)}
               value={nomeVisualizzato}
-              onChange={(e) => setNomeVisualizzato(e.target.value)}
+              onChange={(e) => {
+                setNomeVisualizzato(e.target.value);
+                clearFieldError('nomeVisualizzato');
+              }}
               placeholder="Es. Mario Rossi"
-              className="w-full px-3 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm"
+              className={`w-full px-3 py-2 rounded-xl border text-sm focus:outline-none ${
+                fieldErrors.nomeVisualizzato
+                  ? 'border-[#9E2118] bg-[#FDF4F3]'
+                  : 'border-[#CDB88E] bg-[#F8F2E4]'
+              }`}
             />
+            {fieldErrors.nomeVisualizzato && (
+              <p data-field-error="true" role="alert" className="mt-1 text-xs font-medium text-[#9E2118]">
+                {fieldErrors.nomeVisualizzato}
+              </p>
+            )}
           </div>
 
           <div>
@@ -898,11 +955,24 @@ export function AdminInvitationsTab({
             <input
               type="tel"
               maxLength={40}
+              aria-invalid={Boolean(fieldErrors.telefono)}
               value={telefono}
-              onChange={(e) => setTelefono(e.target.value)}
+              onChange={(e) => {
+                setTelefono(e.target.value);
+                clearFieldError('telefono');
+              }}
               placeholder="+39 340 123 4567"
-              className="w-full px-3 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm"
+              className={`w-full px-3 py-2 rounded-xl border text-sm focus:outline-none ${
+                fieldErrors.telefono
+                  ? 'border-[#9E2118] bg-[#FDF4F3]'
+                  : 'border-[#CDB88E] bg-[#F8F2E4]'
+              }`}
             />
+            {fieldErrors.telefono && (
+              <p data-field-error="true" role="alert" className="mt-1 text-xs font-medium text-[#9E2118]">
+                {fieldErrors.telefono}
+              </p>
+            )}
           </div>
 
           <div>
@@ -914,22 +984,38 @@ export function AdminInvitationsTab({
                 type="text"
                 maxLength={64}
                 disabled={Boolean(editing)}
+                aria-invalid={Boolean(fieldErrors.codice)}
                 value={codice}
-                onChange={(e) => setCodice(e.target.value.toUpperCase())}
+                onChange={(e) => {
+                  setCodice(e.target.value.toUpperCase());
+                  clearFieldError('codice');
+                }}
                 placeholder="Auto"
-                className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm font-mono uppercase disabled:opacity-60"
+                className={`flex-1 min-w-0 px-3 py-2 rounded-xl border text-sm font-mono uppercase disabled:opacity-60 focus:outline-none ${
+                  fieldErrors.codice
+                    ? 'border-[#9E2118] bg-[#FDF4F3]'
+                    : 'border-[#CDB88E] bg-[#F8F2E4]'
+                }`}
               />
               {!editing && (
                 <button
                   type="button"
                   title="Genera codice casuale"
-                  onClick={() => setCodice(generateRandomCode(nomeVisualizzato))}
+                  onClick={() => {
+                    setCodice(generateRandomCode(nomeVisualizzato));
+                    clearFieldError('codice');
+                  }}
                   className="px-2.5 rounded-xl border border-[#CDB88E] bg-white text-[#194B73] hover:bg-[#EAF0F5] cursor-pointer transition-colors"
                 >
                   <RefreshCw className="w-4 h-4" />
                 </button>
               )}
             </div>
+            {fieldErrors.codice && (
+              <p data-field-error="true" role="alert" className="mt-1 text-xs font-medium text-[#9E2118]">
+                {fieldErrors.codice}
+              </p>
+            )}
           </div>
 
           <div>
@@ -957,10 +1043,23 @@ export function AdminInvitationsTab({
               type="number"
               min={0}
               max={20}
+              aria-invalid={Boolean(fieldErrors.adulti)}
               value={adulti}
-              onChange={(e) => setAdulti(Number(e.target.value))}
-              className="w-full px-3 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm tabular-nums"
+              onChange={(e) => {
+                setAdulti(Number(e.target.value));
+                clearFieldError('adulti');
+              }}
+              className={`w-full px-3 py-2 rounded-xl border text-sm tabular-nums focus:outline-none ${
+                fieldErrors.adulti
+                  ? 'border-[#9E2118] bg-[#FDF4F3]'
+                  : 'border-[#CDB88E] bg-[#F8F2E4]'
+              }`}
             />
+            {fieldErrors.adulti && (
+              <p data-field-error="true" role="alert" className="mt-1 text-xs font-medium text-[#9E2118]">
+                {fieldErrors.adulti}
+              </p>
+            )}
           </div>
 
           <div>
@@ -971,10 +1070,23 @@ export function AdminInvitationsTab({
               type="number"
               min={0}
               max={20}
+              aria-invalid={Boolean(fieldErrors.bambini)}
               value={bambini}
-              onChange={(e) => setBambini(Number(e.target.value))}
-              className="w-full px-3 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm tabular-nums"
+              onChange={(e) => {
+                setBambini(Number(e.target.value));
+                clearFieldError('bambini');
+              }}
+              className={`w-full px-3 py-2 rounded-xl border text-sm tabular-nums focus:outline-none ${
+                fieldErrors.bambini
+                  ? 'border-[#9E2118] bg-[#FDF4F3]'
+                  : 'border-[#CDB88E] bg-[#F8F2E4]'
+              }`}
             />
+            {fieldErrors.bambini && (
+              <p data-field-error="true" role="alert" className="mt-1 text-xs font-medium text-[#9E2118]">
+                {fieldErrors.bambini}
+              </p>
+            )}
           </div>
 
           <div>
@@ -985,10 +1097,23 @@ export function AdminInvitationsTab({
               type="number"
               min={0}
               max={20}
+              aria-invalid={Boolean(fieldErrors.bomboniere)}
               value={bomboniere}
-              onChange={(e) => setBomboniere(Number(e.target.value))}
-              className="w-full px-3 py-2 rounded-xl border border-[#CDB88E] bg-[#F8F2E4] text-sm tabular-nums"
+              onChange={(e) => {
+                setBomboniere(Number(e.target.value));
+                clearFieldError('bomboniere');
+              }}
+              className={`w-full px-3 py-2 rounded-xl border text-sm tabular-nums focus:outline-none ${
+                fieldErrors.bomboniere
+                  ? 'border-[#9E2118] bg-[#FDF4F3]'
+                  : 'border-[#CDB88E] bg-[#F8F2E4]'
+              }`}
             />
+            {fieldErrors.bomboniere && (
+              <p data-field-error="true" role="alert" className="mt-1 text-xs font-medium text-[#9E2118]">
+                {fieldErrors.bomboniere}
+              </p>
+            )}
           </div>
 
           <div>
@@ -1097,10 +1222,14 @@ export function AdminInvitationsTab({
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#2E4420] text-white text-sm font-semibold hover:bg-[#213217] disabled:opacity-60 cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#2E4420] text-white text-sm font-semibold hover:bg-[#213217] disabled:opacity-70 cursor-pointer transition-colors"
           >
-            <Plus className="w-4 h-4" aria-hidden="true" />
-            <span>{editing ? 'Aggiorna famiglia' : 'Salva famiglia'}</span>
+            {saving ? (
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <Plus className="w-4 h-4" aria-hidden="true" />
+            )}
+            <span>{saving ? 'Salvataggio...' : editing ? 'Aggiorna famiglia' : 'Salva famiglia'}</span>
           </button>
         </div>
       </form>

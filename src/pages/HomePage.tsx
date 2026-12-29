@@ -19,7 +19,7 @@ const CHAPTER_LINKS = [
   {
     index: '02',
     title: 'Tableau Mariage',
-    summary: 'Gli 8 tavoli dedicati alla Magna Grecia e alla Calabria: Locri, Sibari, Crotone, Reggio Calabria, La Zagara, Bergamotto, Cedro e Ulivo.',
+    summary: 'Scopri la disposizione dei tavoli per la serata a Tenuta Balzano: nomi e assegnazioni saranno pubblicati qui prima del matrimonio.',
     to: '/tableau',
     image: WEDDING_IMAGES.tableauBanner,
     barClass: 'bg-[#2E4420] text-[#F8F2E4]',
@@ -51,13 +51,13 @@ export default function HomePage() {
             <h2 className="mt-2 font-serif italic text-4xl sm:text-6xl text-white">
               {WEDDING_CONFIG.tema}
             </h2>
-            <div className="greek-meander-border w-40 my-5" aria-hidden="true" />
+            <div className="greek-meander-border w-64 sm:w-80 md:w-[26rem] max-w-full my-5" aria-hidden="true" />
             <p className="text-[15px] leading-[1.85] text-[#F8F2E4]/95 max-w-xl">
               I colori delle ceramiche dipinte a mano, il profumo dei limoni, del bergamotto e della zagara bianca, la forza dei rami d’ulivo e il tocco vivo del peperoncino calabrese: questo è il filo che unisce la cerimonia alla <strong className="text-[#F3D27A]">Chiesa di San Domenico</strong> a Lamezia Terme e la festa tra gli ulivi di <strong className="text-[#F3D27A]">Tenuta Balzano</strong> a Maida.
             </p>
           </div>
 
-          <figure className="lg:col-span-5">
+          <div className="lg:col-span-5">
             <div className="aspect-square overflow-hidden border-2 border-[#C48F1A] bg-[#10324E] p-1.5">
               <EditorialImage
                 src={WEDDING_IMAGES.centerpiece}
@@ -65,10 +65,7 @@ export default function HomePage() {
                 className="w-full h-full object-cover"
               />
             </div>
-            <figcaption className="mt-2.5 text-center font-serif italic text-xs text-[#F3D27A]">
-              Ispirazione centrotavola · Ceramica blu, agrumi di Calabria e peperoncino
-            </figcaption>
-          </figure>
+          </div>
         </div>
       </section>
 

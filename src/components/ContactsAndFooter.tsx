@@ -16,7 +16,7 @@ export function ContactsSection() {
           <h1 className="font-serif text-5xl sm:text-6xl font-medium text-white">
             Contatti
           </h1>
-          <div className="greek-meander-border w-40 mx-auto my-5" aria-hidden="true" />
+          <div className="greek-meander-border w-64 sm:w-80 md:w-[26rem] max-w-full mx-auto my-5" aria-hidden="true" />
           <p className="text-[15px] text-[#F8F2E4]/90 max-w-xl mx-auto leading-relaxed">
             Per qualsiasi domanda su orari, alloggi nei dintorni di Lamezia Terme e Maida, trasporti o esigenze particolari, scriveteci o chiamateci senza esitazione.
           </p>
@@ -73,7 +73,7 @@ export function Footer() {
   const { invitation, openModal } = useInvite();
 
   return (
-    <footer className="bg-[#10324E] text-[#F8F2E4] py-14 px-6 border-t-4 border-[#C48F1A]">
+    <footer className="bg-[#10324E] text-[#F8F2E4] pt-14 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-14 px-6 border-t-4 border-[#C48F1A]">
       <div className="max-w-7xl mx-auto flex flex-col items-center text-center">
         <OliveSprigMark className="w-16 h-6 text-[#F3D27A] mb-5" />
         <p className="font-serif text-3xl sm:text-4xl text-white tracking-wide">
@@ -86,7 +86,7 @@ export function Footer() {
           {WEDDING_CONFIG.sigilloFinale}
         </p>
 
-        <div className="greek-meander-border w-44 my-7" aria-hidden="true" />
+        <div className="greek-meander-border w-64 sm:w-80 md:w-96 max-w-full my-7" aria-hidden="true" />
 
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-[#F8F2E4]/90">
           <Link to="/" className="hover:text-[#F3D27A] transition-colors">Home</Link>

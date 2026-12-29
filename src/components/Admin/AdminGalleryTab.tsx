@@ -1,9 +1,15 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { addDoc, collection, deleteDoc, doc, updateDoc } from 'firebase/firestore';
-import { Check, Clock, EyeOff, Plus, Trash2 } from 'lucide-react';
+import { Check, Clock, EyeOff, Loader2, Plus, Trash2 } from 'lucide-react';
 import { db, handleFirestoreError, OperationType } from '../../lib/firebase';
 import type { GalleryPhoto, PhotoCategory } from '../../types/wedding';
 import { EditorialImage } from '../EditorialImage';
+import { formatUploadDate } from '../../utils/galleryValidation';
+import {
+  scrollToFirstError,
+  validateHttpsUrl,
+  validateRequiredText,
+} from '../../utils/formValidation';
 
 interface AdminGalleryTabProps {
   photos: GalleryPhoto[];
@@ -12,20 +18,13 @@ interface AdminGalleryTabProps {
 
 const CATEGORY_OPTIONS: Array<{ value: PhotoCategory; label: string }> = [
   { value: 'invitati', label: 'Scatti degli Invitati' },
-  { value: 'sposi', label: 'Gli Sposi' },
-  { value: 'luoghi', label: 'Calabria & Luoghi' },
+  { value: 'sposi', label: 'Archivio sposi' },
+  { value: 'luoghi', label: 'Luoghi del matrimonio' },
   { value: 'dettagli', label: 'Dettagli' },
 ];
 
-function isValidHttpsUrl(raw: string): boolean {
-  try {
-    return new URL(raw).protocol === 'https:';
-  } catch {
-    return false;
-  }
-}
-
 export function AdminGalleryTab({ photos, onRefresh }: AdminGalleryTabProps) {
+  const formRef = useRef<HTMLFormElement>(null);
   const [url, setUrl] = useState('');
   const [autore, setAutore] = useState('');
   const [didascalia, setDidascalia] = useState('');
@@ -33,6 +32,16 @@ export function AdminGalleryTab({ photos, onRefresh }: AdminGalleryTabProps) {
   const [approvata, setApprovata] = useState(true);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const clearFieldError = (key: string) => {
+    setFieldErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
 
   const handleAddPhoto = async (e: FormEvent) => {
     e.preventDefault();
@@ -40,12 +49,16 @@ export function AdminGalleryTab({ photos, onRefresh }: AdminGalleryTabProps) {
 
     const cleanUrl = url.trim();
     const cleanAutore = autore.trim();
-    if (!isValidHttpsUrl(cleanUrl)) {
-      setFeedback('Inserisci un link diretto immagine valido che inizi con https://');
-      return;
-    }
-    if (!cleanAutore) {
-      setFeedback('Inserisci il nome di chi ha scattato o condiviso la foto.');
+    const errors: Record<string, string> = {};
+    const urlErr = validateHttpsUrl(cleanUrl, true);
+    if (urlErr) errors.url = urlErr;
+    const authorErr = validateRequiredText(cleanAutore, 'Autore / Invitato', 2);
+    if (authorErr) errors.autore = authorErr;
+
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setFeedback('Controlla i campi evidenziati prima di aggiungere la foto.');
+      scrollToFirstError(formRef.current);
       return;
     }
 
@@ -102,46 +115,72 @@ export function AdminGalleryTab({ photos, onRefresh }: AdminGalleryTabProps) {
   return (
     <div className="space-y-8">
       {/* Modulo rapido per pubblicare scatti diretti nella galleria del sito */}
-      <form onSubmit={handleAddPhoto} className="bg-white border border-[#CDB88E] rounded-2xl shadow-sm p-6 space-y-4">
+      <form ref={formRef} noValidate onSubmit={handleAddPhoto} className="bg-white border border-[#CDB88E] rounded-2xl shadow-sm p-6 space-y-4">
         <div>
           <h2 className="font-serif text-2xl text-[#10324E]">
             Aggiungi foto alla Galleria del sito
           </h2>
           <p className="mt-1 text-xs text-[#4E4536] leading-relaxed">
-            Gli album condivisi di Google Foto non sincronizzano automaticamente le immagini sul sito: incolla qui il link diretto (<code className="font-mono bg-[#F2E3BA] px-1 text-[#10324E]">https://...</code>) di uno scatto per mostrarlo subito nella sezione «Scatti degli Invitati».
+            Gli invitati autenticati caricano le foto direttamente dalla pagina Galleria (massimo 5 MB, JPG/JPEG/PNG/WebP), senza accedere alla cartella Google Drive. Da qui puoi approvare, nascondere o eliminare gli scatti, oppure aggiungerne uno tramite URL diretto (<code className="font-mono bg-[#F2E3BA] px-1 text-[#10324E]">https://...</code>).
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="md:col-span-2">
             <label htmlFor="gallery-url" className="block text-xs font-bold uppercase tracking-wider text-[#194B73] mb-1">
-              URL diretto immagine (https://)
+              URL diretto immagine (https://) *
             </label>
             <input
               id="gallery-url"
               type="url"
               required
+              aria-invalid={Boolean(fieldErrors.url)}
               value={url}
-              onChange={(e) => setUrl(e.target.value)}
+              onChange={(e) => {
+                setUrl(e.target.value);
+                clearFieldError('url');
+              }}
               placeholder="https://..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF9F1] border border-[#CDB88E] focus:border-[#194B73] focus:outline-none text-sm text-[#1F1B14]"
+              className={`w-full px-3.5 py-2.5 rounded-xl border focus:outline-none text-sm text-[#1F1B14] ${
+                fieldErrors.url
+                  ? 'border-[#9E2118] bg-[#FDF4F3] focus:border-[#9E2118]'
+                  : 'bg-[#FCF9F1] border-[#CDB88E] focus:border-[#194B73]'
+              }`}
             />
+            {fieldErrors.url && (
+              <p data-field-error="true" role="alert" className="mt-1 text-xs font-medium text-[#9E2118]">
+                {fieldErrors.url}
+              </p>
+            )}
           </div>
 
           <div>
             <label htmlFor="gallery-autore" className="block text-xs font-bold uppercase tracking-wider text-[#194B73] mb-1">
-              Autore / Invitato
+              Autore / Invitato *
             </label>
             <input
               id="gallery-autore"
               type="text"
               required
               maxLength={120}
+              aria-invalid={Boolean(fieldErrors.autore)}
               value={autore}
-              onChange={(e) => setAutore(e.target.value)}
+              onChange={(e) => {
+                setAutore(e.target.value);
+                clearFieldError('autore');
+              }}
               placeholder="Es. Famiglia Rossi"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF9F1] border border-[#CDB88E] focus:border-[#194B73] focus:outline-none text-sm text-[#1F1B14]"
+              className={`w-full px-3.5 py-2.5 rounded-xl border focus:outline-none text-sm text-[#1F1B14] ${
+                fieldErrors.autore
+                  ? 'border-[#9E2118] bg-[#FDF4F3] focus:border-[#9E2118]'
+                  : 'bg-[#FCF9F1] border-[#CDB88E] focus:border-[#194B73]'
+              }`}
             />
+            {fieldErrors.autore && (
+              <p data-field-error="true" role="alert" className="mt-1 text-xs font-medium text-[#9E2118]">
+                {fieldErrors.autore}
+              </p>
+            )}
           </div>
 
           <div>
@@ -192,9 +231,13 @@ export function AdminGalleryTab({ photos, onRefresh }: AdminGalleryTabProps) {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#194B73] hover:bg-[#10324E] text-white text-xs font-bold uppercase tracking-wider disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#194B73] hover:bg-[#10324E] text-white text-xs font-bold uppercase tracking-wider disabled:opacity-70 cursor-pointer"
           >
-            <Plus className="w-4 h-4" aria-hidden="true" />
+            {saving ? (
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <Plus className="w-4 h-4" aria-hidden="true" />
+            )}
             <span>{saving ? 'Salvataggio...' : 'Aggiungi foto'}</span>
           </button>
         </div>
@@ -209,10 +252,10 @@ export function AdminGalleryTab({ photos, onRefresh }: AdminGalleryTabProps) {
       {photos.length === 0 ? (
         <div className="bg-white border border-[#CDB88E] rounded-2xl p-10 text-center">
           <p className="font-serif text-2xl text-[#1F1B14]">
-            Raccolta foto attiva tramite album condiviso
+            Nessuna fotografia ancora caricata
           </p>
           <p className="mt-2 text-sm text-[#4E4536] max-w-lg mx-auto leading-relaxed">
-            Per evitare costi di archiviazione su Firebase Storage, gli invitati caricano le foto direttamente nell’album gratuito Google Foto configurato in <code className="font-mono text-xs bg-[#F2E3BA] px-1.5 py-0.5 text-[#10324E]">weddingConfig.ts</code> (<code className="font-mono text-xs bg-[#F2E3BA] px-1.5 py-0.5 text-[#10324E]">albumCondiviso.url</code>). Usa il modulo qui sopra per mettere in evidenza singoli scatti nella galleria del sito.
+            Le foto caricate dagli invitati dalla pagina Galleria compariranno qui in attesa di approvazione. Per attivare l’upload privato su Google Drive, imposta l’URL <code className="font-mono text-xs bg-[#F2E3BA] px-1.5 py-0.5 text-[#10324E]">/exec</code> di Apps Script in <code className="font-mono text-xs bg-[#F2E3BA] px-1.5 py-0.5 text-[#10324E]">VITE_DRIVE_APPS_SCRIPT_URL</code>.
           </p>
         </div>
       ) : (
@@ -252,6 +295,16 @@ export function AdminGalleryTab({ photos, onRefresh }: AdminGalleryTabProps) {
                     {photo.didascalia}
                   </p>
                 )}
+                <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-[#4E4536]">
+                  {formatUploadDate(photo.dataCaricamento) && (
+                    <span className="tabular-nums">{formatUploadDate(photo.dataCaricamento)}</span>
+                  )}
+                  {photo.codiceInvito && (
+                    <span className="font-mono bg-[#EAF0F5] text-[#10324E] px-1.5 py-0.5 rounded">
+                      {photo.codiceInvito}
+                    </span>
+                  )}
+                </div>
                 <div className="mt-4 pt-3 border-t border-[#CDB88E] flex items-center gap-2">
                   <button
                     type="button"

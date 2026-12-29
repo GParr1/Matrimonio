@@ -74,6 +74,9 @@ export const ASSISTANT_UI: Record<
   {
     headerTitle: string;
     headerSubtitleDefault: string;
+    thinkingLabel: string;
+    calloutText: string;
+    calloutDismissAria: string;
     placeholder: string;
     sendAriaLabel: string;
     closeAriaLabel: string;
@@ -87,75 +90,105 @@ export const ASSISTANT_UI: Record<
   it: {
     headerTitle: 'Assistente Invitati',
     headerSubtitleDefault: 'Giovanni & Alma · 9 Maggio',
+    thinkingLabel: 'Sto scrivendo',
+    calloutText: 'Ciao! Sono l’Assistente Invitati — chiedimi pure!',
+    calloutDismissAria: 'Chiudi avviso assistente',
     placeholder: 'Scrivi una domanda (IT / EN / ES)...',
     sendAriaLabel: 'Invia domanda',
     closeAriaLabel: 'Chiudi assistente',
     welcome:
-      'Ciao! Sono l’assistente del matrimonio di Giovanni & Alma. Puoi scrivermi in italiano, inglese o spagnolo: chiedimi come arrivare a Lamezia Terme, il meteo, come vestirsi, il tuo B&B o come contattarci.',
+      'Ciao! Sono l’Assistente Invitati del matrimonio di Giovanni & Alma. Scrivimi pure in italiano, inglese o spagnolo: posso aiutarti con la navetta, come arrivare, gli orari, il meteo, come vestirsi, il soggiorno, la galleria foto o come contattarci.',
     callAriaPrefix: 'Chiama',
     whatsappAriaPrefix: 'Scrivi su WhatsApp a',
     quickQuestionsWithBnb: [
+      'C’è una navetta dalla chiesa?',
       'Dove si trova il mio B&B?',
       'Come vestirsi il 9 maggio?',
       'Che meteo ci sarà il 9 maggio?',
+      'Quali sono gli orari?',
       'Come arrivo a Lamezia?',
+      'Come carico le foto?',
       'Voglio parlare con voi',
     ],
     quickQuestionsDefault: [
+      'C’è una navetta dalla chiesa?',
       'Come vestirsi il 9 maggio?',
       'Che meteo ci sarà il 9 maggio?',
       'Consigli B&B vicini alla chiesa',
+      'Quali sono gli orari?',
       'Come arrivo a Lamezia?',
+      'Come carico le foto?',
+      'Come confermo la presenza?',
       'Voglio parlare con voi',
     ],
   },
   en: {
     headerTitle: 'Guest Assistant',
     headerSubtitleDefault: 'Giovanni & Alma · 9 May',
+    thinkingLabel: 'Typing',
+    calloutText: 'Hi! I’m the Guest Assistant — ask me anything!',
+    calloutDismissAria: 'Dismiss assistant tip',
     placeholder: 'Ask a question (IT / EN / ES)...',
     sendAriaLabel: 'Send question',
     closeAriaLabel: 'Close assistant',
     welcome:
-      'Hello! I am the assistant for Giovanni & Alma’s wedding. You can write to me in Italian, English, or Spanish: ask how to reach Lamezia Terme, the weather, what to wear, your B&B, or how to contact us.',
+      'Hello! I’m the Guest Assistant for Giovanni & Alma’s wedding. Feel free to write in Italian, English, or Spanish: I can help with the shuttle, directions, schedule, weather, what to wear, accommodation, photos, or how to reach us.',
     callAriaPrefix: 'Call',
     whatsappAriaPrefix: 'Message on WhatsApp:',
     quickQuestionsWithBnb: [
+      'Is there a shuttle from church?',
       'Where is my B&B?',
       'What should I wear on 9 May?',
       'What is the weather on 9 May?',
+      'What is the schedule?',
       'How do I get to Lamezia?',
+      'How do I upload photos?',
       'I want to talk to you',
     ],
     quickQuestionsDefault: [
+      'Is there a shuttle from church?',
       'What should I wear on 9 May?',
       'What is the weather on 9 May?',
       'B&B tips near the church',
+      'What is the schedule?',
       'How do I get to Lamezia?',
+      'How do I upload photos?',
+      'How do I RSVP?',
       'I want to talk to you',
     ],
   },
   es: {
     headerTitle: 'Asistente de Invitados',
     headerSubtitleDefault: 'Giovanni & Alma · 9 de Mayo',
+    thinkingLabel: 'Escribiendo',
+    calloutText: '¡Hola! Soy el Asistente de Invitados — ¡pregúntame!',
+    calloutDismissAria: 'Cerrar aviso del asistente',
     placeholder: 'Escribe una pregunta (IT / EN / ES)...',
     sendAriaLabel: 'Enviar pregunta',
     closeAriaLabel: 'Cerrar asistente',
     welcome:
-      '¡Hola! Soy el asistente de la boda de Giovanni y Alma. Puedes escribirme en italiano, inglés o español: pregúntame cómo llegar a Lamezia Terme, el tiempo, cómo vestirte, tu B&B o cómo contactar con nosotros.',
+      '¡Hola! Soy el Asistente de Invitados de la boda de Giovanni y Alma. Puedes escribirme en italiano, inglés o español: te ayudo con el traslado en lanzadera, cómo llegar, horarios, el tiempo, cómo vestirte, alojamiento, fotos o cómo contactar con nosotros.',
     callAriaPrefix: 'Llamar a',
     whatsappAriaPrefix: 'Escribir por WhatsApp a',
     quickQuestionsWithBnb: [
+      '¿Hay lanzadera desde la iglesia?',
       '¿Dónde está mi B&B?',
       '¿Cómo vestirse el 9 de mayo?',
       '¿Qué tiempo hará el 9 de mayo?',
+      '¿Cuáles son los horarios?',
       '¿Cómo llego a Lamezia?',
+      '¿Cómo subo mis fotos?',
       'Quiero hablar con vosotros',
     ],
     quickQuestionsDefault: [
+      '¿Hay lanzadera desde la iglesia?',
       '¿Cómo vestirse el 9 de mayo?',
       '¿Qué tiempo hará el 9 de mayo?',
       'B&B cerca de la iglesia',
+      '¿Cuáles son los horarios?',
       '¿Cómo llego a Lamezia?',
+      '¿Cómo subo mis fotos?',
+      '¿Cómo confirmo asistencia?',
       'Quiero hablar con vosotros',
     ],
   },
@@ -180,7 +213,6 @@ export const ASSISTANT_COPY: Record<
       mapsTenuta: string;
       goToRsvp: string;
       goToGift: string;
-      openAlbum: string;
       goToGallery: string;
       openTableau: string;
     };
@@ -190,7 +222,7 @@ export const ASSISTANT_COPY: Record<
     fallback: string;
     bnb: {
       noCode: string;
-      noBnbIncluded: (greetingName: string, code: string) => string;
+      noBnbIncluded: (greetingName: string) => string;
       unassigned: (greetingName: string) => string;
       assignedHeader: (greetingName: string, bnbName: string) => string;
       assignedAddress: (address: string, city: string) => string;
@@ -199,6 +231,10 @@ export const ASSISTANT_COPY: Record<
       assignedPhone: (phone: string) => string;
       assignedNotes: (notes: string) => string;
       assignedFooter: string;
+    };
+    shuttle: {
+      standard: string;
+      withBnb: string;
     };
     arrival: string;
     schedule: (dateText: string) => string;
@@ -245,49 +281,54 @@ export const ASSISTANT_COPY: Record<
       mapsTenuta: 'Maps: Tenuta Balzano',
       goToRsvp: 'Vai all’RSVP',
       goToGift: 'Vai alla pagina Regalo',
-      openAlbum: 'Apri Cartella Google Drive',
       goToGallery: 'Vai alla Galleria',
       openTableau: 'Apri Tableau Mariage',
     },
     waPrefill: (nome, senderNote) =>
       `Ciao ${nome}, ti scrivo dal sito del matrimonio${senderNote} per un’informazione!`,
     greeting: (greetingName) =>
-      `Ciao${greetingName}! Sono l’assistente del matrimonio di Giovanni & Alma (9 Maggio 2027). Chiedimi come arrivare a Lamezia Terme, il meteo, come vestirsi, gli orari, informazioni sul tuo B&B o come confermare la presenza.`,
+      `Ciao${greetingName}! Che piacere sentirti. Posso aiutarti con gli spostamenti e la navetta, come arrivare a Lamezia Terme, gli orari della giornata, il meteo, come vestirsi, i consigli sul soggiorno o come confermare la presenza. Da cosa vogliamo partire?`,
     thanks: (greetingName) =>
-      `Grazie a te${greetingName}! Se posso esserti utile ancora, scrivimi pure quando vuoi. Ci vediamo il 9 maggio!`,
+      `È stato un piacere${greetingName}! Se ti viene in mente qualcos’altro, scrivimi pure quando vuoi. Non vediamo l’ora di festeggiare insieme il 9 maggio!`,
     fallback:
-      'Non sono sicuro di aver capito bene la richiesta, ma posso aiutarti subito su: vestiti e dress code in base al meteo, meteo (anche giorni prima e dopo), come arrivare a Lamezia Terme e Maida, orari del 9 maggio, B&B, RSVP, regalo, album foto o tavoli.\nSe preferisci parlare direttamente con noi, chiama o scrivi su WhatsApp qui sotto!',
+      'Non sono sicuro di aver colto bene la domanda, ma posso aiutarti volentieri su: navetta dalla chiesa al ricevimento, come vestirsi in base al meteo, previsioni (anche per i giorni prima e dopo), come arrivare a Lamezia Terme e Maida, orari del 9 maggio, consigli per il soggiorno, RSVP, regalo, caricamento foto o tavoli.\nSe preferisci sentirci direttamente, qui sotto trovi chiamata e WhatsApp!',
     bnb: {
       noCode:
-        'Ti consigliamo di cercare un B&B nel centro storico di Nicastro (Lamezia Terme), nei pressi della Chiesa di San Domenico (Corso Numistrano / Piazza Ardito), così sarai vicinissimo alla cerimonia e potrai raggiungere Tenuta Balzano a Maida in circa 15 minuti.\n\nSe hai ricevuto un codice d’invito personale con ospitalità inclusa, inseriscilo per verificare la tua assegnazione!',
-      noBnbIncluded: (greetingName, code) =>
-        `Ciao${greetingName}, per il codice ${code} non è previsto un B&B incluso, ma ti consigliamo volentieri di cercare una struttura nel centro storico di Nicastro (Lamezia Terme), vicino alla Chiesa di San Domenico (Corso Numistrano / Piazza Ardito): sarai comodo per la cerimonia e a circa 15 minuti da Tenuta Balzano a Maida. Per consigli personalizzati scrivici pure!`,
+        'Per stare comodi vicino alla cerimonia, ti consigliamo di cercare un B&B nel centro storico di Nicastro (Lamezia Terme), nei pressi della Chiesa di San Domenico (Corso Numistrano / Piazza Ardito). Da lì raggiungerai facilmente sia la chiesa sia Tenuta Balzano a Maida, distante circa 15 minuti in auto.\n\nQui sotto trovi il link diretto per vedere le strutture in zona!',
+      noBnbIncluded: (greetingName) =>
+        `Ciao${greetingName}! Per soggiornare vicino alla cerimonia ti consigliamo volentieri un B&B nel centro storico di Nicastro (Lamezia Terme), a pochi passi dalla Chiesa di San Domenico (Corso Numistrano / Piazza Ardito): sarai comodissimo per il rito e a circa 15 minuti in auto da Tenuta Balzano a Maida. Se desideri qualche consiglio mirato, scrivici pure!`,
       unassigned: (greetingName) =>
-        `Ciao${greetingName}! Per il vostro invito il B&B per la notte del matrimonio (9 → 10 maggio) è incluso, ma deve ancora essere assegnato. Non appena confermerete la partecipazione ti assegneremo la struttura e qui (e nella pagina B&B) troverai nome, indirizzo, orari e Google Maps.`,
+        `Ciao${greetingName}! La notte del matrimonio (9 → 10 maggio) è offerta da noi: la struttura vi verrà assegnata non appena confermerete la presenza e troverete nome, indirizzo, orari e mappa sia qui che nella pagina «Il tuo B&B».\nSe desiderate arrivare prima o fermarvi più giorni, potrete prolungare il soggiorno contattando direttamente la struttura una volta assegnata. Inoltre, se arrivate senza auto, la navetta vi riporterà dal ricevimento fino al B&B!`,
       assignedHeader: (greetingName, bnbName) =>
-        `Ciao${greetingName}! Il vostro B&B assegnato è ${bnbName}.`,
+        `Ciao${greetingName}! La struttura riservata per voi è ${bnbName}.`,
       assignedAddress: (address, city) => `Indirizzo: ${address}, ${city}.`,
       assignedHours: (checkIn, checkOut) => `Orari: check-in ${checkIn} · check-out ${checkOut}.`,
       toConfirm: 'da confermare',
       assignedPhone: (phone) => `Telefono struttura: ${phone}.`,
-      assignedNotes: (notes) => `Note: ${notes}`,
+      assignedNotes: (notes) => `Note utili: ${notes}`,
       assignedFooter:
-        'La notte del 9 maggio è offerta da noi; eventuali notti extra possono essere concordate direttamente con la struttura.',
+        'La notte del matrimonio (9 → 10 maggio) è offerta da noi. Se desiderate arrivare prima o trattenervi dopo, potete prolungare il soggiorno contattando direttamente la struttura (le notti extra restano a vostro carico). E se arrivate senza auto, la navetta vi riaccompagnerà dal ricevimento al B&B!',
+    },
+    shuttle: {
+      standard:
+        'Per chi arriva senza auto stiamo organizzando una navetta per lo spostamento dalla Chiesa di San Domenico (Nicastro, Lamezia Terme) fino a Tenuta Balzano (Maida), così potrete godervi la giornata senza pensieri.\nSe avete esigenze particolari per gli spostamenti, scriveteci pure dalla pagina Contatti o qui su WhatsApp!',
+      withBnb:
+        'Certo! Per chi arriva senza auto stiamo organizzando un servizio navetta dedicato: vi accompagnerà dalla Chiesa di San Domenico (Nicastro, Lamezia Terme) a Tenuta Balzano (Maida) e, al termine del ricevimento, vi riporterà direttamente al vostro B&B.\nAppena definiremo gli orari precisi li troverete qui e nella pagina dei dettagli!',
     },
     arrival:
-      'Per arrivare comodamente il 9 maggio:\n• In aereo: Aeroporto Internazionale di Lamezia Terme (SUF), a circa 15–20 minuti dal centro e da Tenuta Balzano.\n• In treno: Stazione di Lamezia Terme Centrale (collegamenti Frecciarossa/Intercity).\n• In auto: Autostrada A2 del Mediterraneo, uscita Lamezia Terme per la Chiesa di San Domenico (Nicastro) e uscita Maida/Lamezia per Tenuta Balzano (Contrada Balzano, Maida).',
+      'Arrivare in Calabria è molto semplice:\n• In aereo: Aeroporto Internazionale di Lamezia Terme (SUF), a circa 15–20 minuti sia dal centro sia da Tenuta Balzano.\n• In treno: Stazione di Lamezia Terme Centrale, ben collegata con Frecciarossa e Intercity.\n• In auto: Autostrada A2 del Mediterraneo — uscita Lamezia Terme per la Chiesa di San Domenico (Nicastro) e uscita Maida/Lamezia per Tenuta Balzano (Contrada Balzano, Maida).\nSe viaggiate senza auto, stiamo organizzando anche una navetta dalla chiesa al ricevimento!',
     schedule: (dateText) =>
-      `Vi aspettiamo domenica ${dateText}:\n• 15:45 – Accoglienza in Chiesa di San Domenico (Nicastro, Lamezia Terme)\n• 16:00 – Celebrazione del matrimonio\n• 18:00 – Aperitivo nei giardini di Tenuta Balzano (Maida)\n• 19:30 – Cena in Sala Cristal\n• 22:30 – Taglio della torta\n• 23:00 – Musica e brindisi`,
+      `Ecco il programma di domenica ${dateText}:\n• 15:45 – Accoglienza sul sagrato della Chiesa di San Domenico (Nicastro, Lamezia Terme)\n• 16:00 – Celebrazione del matrimonio\n• 18:00 – Aperitivo di benvenuto nei giardini di Tenuta Balzano (Maida)\n• 19:30 – Cena nuziale a Tenuta Balzano\n• 22:30 – Taglio della torta\n• 23:00 – Musica dal vivo e brindisi`,
     rsvp: (deadline, code) =>
-      `Puoi confermare la presenza entro il ${deadline} dalla pagina RSVP, indicando numero di partecipanti, bambini, eventuali allergie o intolleranze e preferenze di menu.${code ? ` Il tuo invito (${code}) precompila già i tuoi dati!` : ''}`,
+      `Puoi confermare la tua presenza entro il ${deadline} direttamente dalla pagina RSVP, segnalando numero di partecipanti, eventuali bambini, preferenze di menu e allergie.${code ? ` Il tuo codice (${code}) ha già precompilato i tuoi dati per fare ancora più in fretta!` : ''}`,
     gift:
-      'La vostra presenza è il regalo più bello. Se desiderate contribuire al nostro viaggio di nozze, trovate tutti i dettagli e l’IBAN nella pagina Regalo.',
+      'Avere voi accanto il 9 maggio sarà il dono più prezioso. Se però desiderate contribuire al nostro viaggio di nozze, trovate tutti i dettagli nella pagina Regalo.',
     photos:
-      'Potete caricare foto e video gratuitamente nella nostra cartella condivisa su Google Drive e rivedere gli scatti direttamente nella Galleria del sito.',
+      'Potete condividere le vostre fotografie direttamente nella sezione Galleria del sito! Dopo aver inserito il codice d’invito potrete caricare più scatti insieme (JPG, JPEG, PNG o WebP, massimo 5 MB l’uno), vedere l’anteprima prima dell’invio e modificare in autonomia la didascalia delle vostre foto. Dopo la nostra approvazione saranno visibili a tutti gli invitati.',
     tableau:
-      'Il Tableau Mariage è ispirato a “Echi di Magna Grecia”, con tavoli dedicati alle polis e agli agrumi di Calabria (Locri, Sibari, Crotone, Reggio Calabria, La Zagara, Bergamotto, Cedro e Ulivo).',
+      'Il nostro Tableau Mariage si ispirerà al tema “Echi di Magna Grecia”. Inserendo il tuo codice d’invito e confermando la presenza, potrai vedere direttamente il tuo tavolo nella pagina Tableau non appena sarà assegnato e pubblicato!',
     contacts:
-      'Certo! Puoi chiamarci direttamente oppure aprirci una chat su WhatsApp con un tocco qui sotto:',
+      'Volentieri! Qui sotto puoi chiamarci direttamente oppure scriverci subito su WhatsApp:',
     dressCode: {
       baseTips:
         'Stile consigliato: abito elegante da cerimonia (evitando il bianco e l’avorio, riservati alla sposa). Per le signore, considerando il sagrato in pietra del centro storico di Nicastro e il giardino di Tenuta Balzano, consigliamo tacchi comodi o un tacco medio/largo. Palette del matrimonio: Blu Ceramica, Verde Ulivo e Oro (solo come ispirazione, sentitevi liberi!).',
@@ -295,7 +336,7 @@ export const ASSISTANT_COPY: Record<
         `In base alle previsioni reali per il 9 maggio (${cond}, ${minT}°–${maxT}°C, pioggia ${rain}%):`,
       warm: '• Temperature calde: preferite tessuti leggeri e traspiranti (seta, chiffon, misto lino elegante) e colori chiari o luminosi.',
       cool: '• Clima freschino: consigliati abito lungo o completo strutturato, con giacca, cappotto leggero o stola per la sera a Maida.',
-      mild: '• Clima mite primaverile: perfetto un abito elegante con una giacca leggera, blazer o pashmina per la cena e il taglio della torta sotto gli ulivi.',
+      mild: '• Clima mite primaverile: perfetto un abito elegante con una giacca leggera, blazer o pashmina per la cena e il taglio della torta.',
       rain: '• Probabile pioggia: meglio un ombrello elegante, scarpe chiuse o comode e orli non troppo lunghi.',
       seasonalFallback:
         'Per il 9 maggio a Lamezia Terme e Maida il clima tipico è mite e primaverile (media 14°–22°C, spesso soleggiato con aria più fresca la sera).\n• Pomeriggio (Chiesa ore 16:00): abiti eleganti in tessuti medi o leggeri.\n• Sera (Tenuta Balzano): portate una giacca leggera, uno scialle o una stola per il giardino e il taglio della torta.\n• I consigli su misura legati al meteo reale si aggiorneranno automaticamente da fine aprile 2027!',
@@ -333,48 +374,53 @@ export const ASSISTANT_COPY: Record<
       mapsTenuta: 'Maps: Tenuta Balzano',
       goToRsvp: 'Go to RSVP',
       goToGift: 'Go to Gift page',
-      openAlbum: 'Open Google Drive Folder',
       goToGallery: 'Go to Gallery',
       openTableau: 'Open Seating Chart',
     },
     waPrefill: (nome, senderNote) =>
-      `Hi ${nome}, I am writing from the wedding website${senderNote} for some information!`,
+      `Hi ${nome}, I’m writing from the wedding website${senderNote} with a quick question!`,
     greeting: (greetingName) =>
-      `Hello${greetingName}! I am the assistant for Giovanni & Alma’s wedding (9 May 2027). Ask me how to get to Lamezia Terme, the weather, what to wear, the schedule, your B&B, or how to RSVP.`,
+      `Hello${greetingName}! So glad you stopped by. I can help you with the shuttle, how to get to Lamezia Terme, the schedule, weather, what to wear, stay suggestions, or how to RSVP. What would you like to know?`,
     thanks: (greetingName) =>
-      `Thank you${greetingName}! If I can help you with anything else, feel free to write again anytime. See you on 9 May!`,
+      `Happy to help${greetingName}! If anything else comes to mind, just write again anytime. We can’t wait to celebrate together on 9 May!`,
     fallback:
-      'I am not sure I understood your question, but I can help you right away with: outfits and dress code based on the weather, live weather (including days before and after), how to get to Lamezia Terme and Maida, the 9 May schedule, B&B details, RSVP, gift info, photo album, or seating tables.\nIf you prefer to speak with us directly, call or message us on WhatsApp below!',
+      'I’m not quite sure I caught that, but I can gladly help with: the shuttle between church and reception, what to wear based on the weather, live forecasts (including nearby days), how to reach Lamezia Terme & Maida, the 9 May schedule, accommodation tips, RSVP, gift info, photo uploads, or tables.\nIf you prefer talking to us directly, tap call or WhatsApp below!',
     bnb: {
       noCode:
-        'We recommend looking for a B&B in the historic center of Nicastro (Lamezia Terme), near the Church of San Domenico (Corso Numistrano / Piazza Ardito), so you will be very close to the ceremony and about 15 minutes from Tenuta Balzano in Maida.\n\nIf you received a personal invitation code with accommodation included, enter it to check your assigned B&B!',
-      noBnbIncluded: (greetingName, code) =>
-        `Hi${greetingName}, accommodation is not included with code ${code}, but we warmly recommend looking for a B&B in the historic center of Nicastro (Lamezia Terme), near the Church of San Domenico (Corso Numistrano / Piazza Ardito): it is convenient for the ceremony and about 15 minutes from Tenuta Balzano in Maida. Feel free to message us for personal tips!`,
+        'To stay close to the ceremony, we warmly suggest looking for a B&B in the historic center of Nicastro (Lamezia Terme), near the Church of San Domenico (Corso Numistrano / Piazza Ardito). From there you can easily reach both the church and Tenuta Balzano in Maida in about 15 minutes by car.\n\nUse the link below to browse places nearby!',
+      noBnbIncluded: (greetingName) =>
+        `Hi${greetingName}! To stay close to the ceremony, we warmly recommend a B&B in the historic center of Nicastro (Lamezia Terme), near the Church of San Domenico (Corso Numistrano / Piazza Ardito) — convenient for the ceremony and about 15 minutes from Tenuta Balzano in Maida. Feel free to message us if you’d like personal tips!`,
       unassigned: (greetingName) =>
-        `Hi${greetingName}! A B&B for the wedding night (9 → 10 May) is included with your invitation, but it has not been assigned yet. As soon as you confirm your attendance we will assign the property, and here (as well as on the B&B page) you will find its name, address, check-in times, and Google Maps link.`,
+        `Hi${greetingName}! The wedding night (9 → 10 May) is offered by us. We’ll assign your property as soon as you confirm your attendance, and you’ll find its name, address, check-in times, and map right here and on the B&B page.\nIf you’d like to arrive earlier or stay longer, you can extend your stay directly with the property once assigned. And if you’re coming without a car, our shuttle will bring you back from the reception to your B&B!`,
       assignedHeader: (greetingName, bnbName) =>
         `Hi${greetingName}! Your assigned B&B is ${bnbName}.`,
       assignedAddress: (address, city) => `Address: ${address}, ${city}.`,
       assignedHours: (checkIn, checkOut) => `Times: check-in ${checkIn} · check-out ${checkOut}.`,
       toConfirm: 'to be confirmed',
       assignedPhone: (phone) => `Property phone: ${phone}.`,
-      assignedNotes: (notes) => `Notes: ${notes}`,
+      assignedNotes: (notes) => `Helpful notes: ${notes}`,
       assignedFooter:
-        'The night of 9 May is offered by us; any extra nights can be arranged directly with the property.',
+        'The wedding night (9 → 10 May) is offered by us. If you’d like to arrive earlier or stay longer, you can extend directly with the property (extra nights are at your own expense). And if you arrive without a car, our shuttle will take you back from the reception to your B&B!',
+    },
+    shuttle: {
+      standard:
+        'For guests arriving without a car, we are organizing a shuttle service from the Church of San Domenico (Nicastro, Lamezia Terme) to Tenuta Balzano (Maida), so you can relax and enjoy the day.\nIf you have any specific transport needs, feel free to message us on the Contacts page or via WhatsApp!',
+      withBnb:
+        'Yes! For guests arriving without a car, we are arranging a dedicated shuttle from the Church of San Domenico (Nicastro, Lamezia Terme) to Tenuta Balzano (Maida), and back from the reception to your B&B at the end of the evening.\nWe’ll share exact departure times right here and on the wedding details page as soon as they’re finalized!',
     },
     arrival:
-      'How to arrive comfortably on 9 May:\n• By plane: Lamezia Terme International Airport (SUF), about 15–20 minutes from the city center and Tenuta Balzano.\n• By train: Lamezia Terme Centrale station (Frecciarossa / Intercity connections).\n• By car: A2 Autostrada del Mediterraneo — Lamezia Terme exit for San Domenico Church (Nicastro) and Maida/Lamezia exit for Tenuta Balzano (Contrada Balzano, Maida).',
+      'Getting to Calabria is easy:\n• By plane: Lamezia Terme International Airport (SUF), about 15–20 minutes from town and Tenuta Balzano.\n• By train: Lamezia Terme Centrale station (Frecciarossa / Intercity connections).\n• By car: A2 Autostrada del Mediterraneo — Lamezia Terme exit for San Domenico Church (Nicastro) and Maida/Lamezia exit for Tenuta Balzano (Contrada Balzano, Maida).\nTraveling without a car? We are also organizing a shuttle from the church to the reception!',
     schedule: (dateText) =>
-      `We look forward to welcoming you on Sunday, ${dateText}:\n• 15:45 – Welcome at San Domenico Church (Nicastro, Lamezia Terme)\n• 16:00 – Wedding ceremony\n• 18:00 – Aperitivo in the gardens of Tenuta Balzano (Maida)\n• 19:30 – Dinner in Sala Cristal\n• 22:30 – Cake cutting\n• 23:00 – Music and toast`,
+      `Here is the timeline for Sunday, ${dateText}:\n• 15:45 – Welcome at San Domenico Church (Nicastro, Lamezia Terme)\n• 16:00 – Wedding ceremony\n• 18:00 – Welcome aperitivo in the gardens of Tenuta Balzano (Maida)\n• 19:30 – Wedding dinner at Tenuta Balzano\n• 22:30 – Cake cutting\n• 23:00 – Live music and toast`,
     rsvp: (deadline, code) =>
-      `You can confirm your attendance by ${deadline} on the RSVP page, indicating the number of guests, children, any allergies or intolerances, and menu preferences.${code ? ` Your code (${code}) already pre-fills your details!` : ''}`,
+      `You can confirm your attendance by ${deadline} on the RSVP page, letting us know guest count, children, menu preferences, and any allergies.${code ? ` Your code (${code}) already pre-fills your details!` : ''}`,
     gift:
-      'Your presence is the greatest gift. If you wish to contribute to our honeymoon, you will find all the details and IBAN on the Gift page.',
+      'Having you with us on 9 May is truly the greatest gift. If you wish to contribute to our honeymoon, you’ll find all the details on the Gift page.',
     photos:
-      'You can upload photos and videos for free to our shared Google Drive folder and browse them directly in the website Gallery.',
+      'You can upload your photos right inside the website Gallery! Once you enter your invite code, you can select multiple photos (JPG, JPEG, PNG, or WebP, max 5 MB each), preview them before sending, and edit your own captions. Once approved by us, they will appear for all guests.',
     tableau:
-      'Our seating chart is inspired by “Echi di Magna Grecia”, with tables named after historic Magna Grecia cities and Calabrian citrus (Locri, Sibari, Crotone, Reggio Calabria, La Zagara, Bergamotto, Cedro, and Ulivo).',
-    contacts: 'Of course! You can call us directly or open a WhatsApp chat with one tap below:',
+      'Our seating chart will be inspired by “Echi di Magna Grecia”. Once you enter your invite code and confirm your attendance, you will see your assigned table directly on the Seating Chart page as soon as it is published!',
+    contacts: 'Of course! You can call us directly or start a WhatsApp chat below:',
     dressCode: {
       baseTips:
         'Suggested style: formal/elegant wedding attire (please avoid white and ivory, reserved for the bride). For ladies, given the stone square in Nicastro’s historic center and the garden at Tenuta Balzano, we recommend comfortable heels or block/medium heels. Wedding palette: Ceramic Blue, Olive Green, and Gold (just for inspiration — feel free to wear what you love!).',
@@ -382,7 +428,7 @@ export const ASSISTANT_COPY: Record<
         `Based on the live forecast for 9 May (${cond}, ${minT}°–${maxT}°C, rain ${rain}%):`,
       warm: '• Warm temperatures: choose light, breathable fabrics (silk, chiffon, refined linen blend) and bright or light shades.',
       cool: '• Cool weather: a long gown or structured suit with a jacket, light coat, or shawl is ideal for the evening in Maida.',
-      mild: '• Mild spring weather: an elegant outfit with a light jacket, blazer, or pashmina for dinner and the cake cutting under the olive trees.',
+      mild: '• Mild spring weather: an elegant outfit with a light jacket, blazer, or pashmina for dinner and the cake cutting.',
       rain: '• Chance of rain: consider a chic umbrella, closed or comfortable shoes, and slightly shorter hems.',
       seasonalFallback:
         'In early May, Lamezia Terme and Maida typically enjoy mild spring weather (around 14°–22°C, often sunny with a cooler evening breeze).\n• Afternoon (Church at 16:00): elegant outfits in light or medium fabrics.\n• Evening (Tenuta Balzano): bring a light jacket, shawl, or wrap for the garden and cake cutting.\n• Live weather-tailored outfit tips will automatically update from late April 2027!',
@@ -420,49 +466,54 @@ export const ASSISTANT_COPY: Record<
       mapsTenuta: 'Maps: Tenuta Balzano',
       goToRsvp: 'Ir al RSVP',
       goToGift: 'Ir a la página Regalo',
-      openAlbum: 'Abrir carpeta Google Drive',
       goToGallery: 'Ir a la Galería',
       openTableau: 'Abrir distribución de mesas',
     },
     waPrefill: (nome, senderNote) =>
       `Hola ${nome}, te escribo desde la web de la boda${senderNote} para una consulta.`,
     greeting: (greetingName) =>
-      `¡Hola${greetingName}! Soy el asistente de la boda de Giovanni y Alma (9 de mayo de 2027). Pregúntame cómo llegar a Lamezia Terme, el tiempo, cómo vestirte, los horarios, tu B&B o cómo confirmar tu asistencia.`,
+      `¡Hola${greetingName}! Qué alegría saludarte. Puedo ayudarte con el traslado en lanzadera, cómo llegar a Lamezia Terme, los horarios, el tiempo, cómo vestirte, consejos de alojamiento o cómo confirmar tu asistencia. ¿Por dónde empezamos?`,
     thanks: (greetingName) =>
-      `¡Gracias a ti${greetingName}! Si puedo ayudarte con algo más, escríbeme cuando quieras. ¡Nos vemos el 9 de mayo!`,
+      `¡Encantado de ayudar${greetingName}! Si te surge cualquier otra duda, escríbeme cuando quieras. ¡Qué ganas de celebrarlo juntos el 9 de mayo!`,
     fallback:
-      'No estoy seguro de haber entendido bien tu mensaje, pero puedo ayudarte enseguida con: ropa y código de vestimenta según el tiempo, previsión del tiempo (también días antes y después), cómo llegar a Lamezia Terme y Maida, horarios del 9 de mayo, B&B, RSVP, regalo, álbum de fotos o mesas.\nSi prefieres hablar directamente con nosotros, llámanos o escríbenos por WhatsApp aquí abajo.',
+      'No estoy seguro de haber entendido bien tu consulta, pero te ayudo encantado con: lanzadera desde la iglesia a la recepción, cómo vestirse según el tiempo, previsión (también días antes y después), cómo llegar a Lamezia Terme y Maida, horarios del 9 de mayo, recomendaciones de alojamiento, RSVP, regalo, subida de fotos o mesas.\nSi prefieres hablar directamente con nosotros, llámanos o escríbenos por WhatsApp aquí abajo.',
     bnb: {
       noCode:
-        'Te recomendamos buscar un B&B en el casco antiguo de Nicastro (Lamezia Terme), cerca de la Iglesia de San Domenico (Corso Numistrano / Piazza Ardito), así estarás muy cerca de la ceremonia y a unos 15 minutos de Tenuta Balzano en Maida.\n\nSi recibiste un código personal de invitación con alojamiento incluido, introdúcelo para comprobar tu asignación.',
-      noBnbIncluded: (greetingName, code) =>
-        `Hola${greetingName}, con el código ${code} no hay un B&B incluido, pero te recomendamos buscar un alojamiento en el centro histórico de Nicastro (Lamezia Terme), cerca de la Iglesia de San Domenico (Corso Numistrano / Piazza Ardito): estarás muy cómodo para la ceremonia y a unos 15 minutos de Tenuta Balzano en Maida. ¡Escríbenos si quieres consejos personalizados!`,
+        'Para estar cerca de la ceremonia, te recomendamos buscar un B&B en el casco antiguo de Nicastro (Lamezia Terme), cerca de la Iglesia de San Domenico (Corso Numistrano / Piazza Ardito). Desde allí llegarás fácilmente tanto a la iglesia como a Tenuta Balzano en Maida, a unos 15 minutos en coche.\n\nAquí abajo tienes el enlace directo para explorar opciones en la zona.',
+      noBnbIncluded: (greetingName) =>
+        `¡Hola${greetingName}! Para alojarte cerca de la ceremonia te recomendamos un B&B en el centro histórico de Nicastro (Lamezia Terme), junto a la Iglesia de San Domenico (Corso Numistrano / Piazza Ardito): estarás muy cómodo para el rito y a unos 15 minutos de Tenuta Balzano en Maida. ¡Escríbenos si quieres consejos personalizados!`,
       unassigned: (greetingName) =>
-        `¡Hola${greetingName}! Tu invitación incluye B&B para la noche de la boda (9 → 10 de mayo), pero todavía no ha sido asignado. En cuanto confirméis la asistencia os asignaremos el alojamiento y aquí (y en la página B&B) veréis el nombre, la dirección, los horarios y Google Maps.`,
+        `¡Hola${greetingName}! La noche de la boda (9 → 10 de mayo) corre por nuestra cuenta. Os asignaremos el alojamiento en cuanto confirméis la asistencia y veréis aquí (y en la página B&B) el nombre, la dirección, los horarios y el mapa.\nSi queréis llegar antes o quedaros más días, podéis ampliar la estancia contactando directamente con el alojamiento una vez asignado. Además, si venís sin coche, la lanzadera os llevará de vuelta desde la recepción al B&B.`,
       assignedHeader: (greetingName, bnbName) =>
-        `¡Hola${greetingName}! Tu B&B asignado es ${bnbName}.`,
+        `¡Hola${greetingName}! Vuestro B&B asignado es ${bnbName}.`,
       assignedAddress: (address, city) => `Dirección: ${address}, ${city}.`,
       assignedHours: (checkIn, checkOut) => `Horarios: check-in ${checkIn} · check-out ${checkOut}.`,
       toConfirm: 'por confirmar',
       assignedPhone: (phone) => `Teléfono del alojamiento: ${phone}.`,
-      assignedNotes: (notes) => `Notas: ${notes}`,
+      assignedNotes: (notes) => `Notas útiles: ${notes}`,
       assignedFooter:
-        'La noche del 9 de mayo corre por nuestra cuenta; cualquier noche adicional se puede acordar directamente con el alojamiento.',
+        'La noche de la boda (9 → 10 de mayo) corre por nuestra cuenta. Si queréis llegar antes o quedaros después, podéis ampliar la estancia contactando directamente con el alojamiento (las noches extra van a vuestro cargo). Y si venís sin coche, la lanzadera os llevará de vuelta desde la recepción hasta el B&B.',
+    },
+    shuttle: {
+      standard:
+        'Para quienes lleguéis sin coche estamos organizando una lanzadera desde la Iglesia de San Domenico (Nicastro, Lamezia Terme) hasta Tenuta Balzano (Maida), para que disfrutéis del día con total tranquilidad.\nSi tenéis alguna necesidad especial de transporte, escribidnos desde la página de Contactos o por WhatsApp.',
+      withBnb:
+        '¡Sí! Para quienes vengáis sin coche estamos preparando un servicio de lanzadera desde la Iglesia de San Domenico (Nicastro, Lamezia Terme) hasta Tenuta Balzano (Maida), y al terminar la recepción os llevará de vuelta a vuestro B&B.\nEn cuanto fijemos los horarios exactos los compartiremos aquí y en la página de detalles.',
     },
     arrival:
-      'Cómo llegar cómodamente el 9 de mayo:\n• En avión: Aeropuerto Internacional de Lamezia Terme (SUF), a unos 15–20 minutos del centro y de Tenuta Balzano.\n• En tren: Estación Lamezia Terme Centrale (conexiones Frecciarossa / Intercity).\n• En coche: Autopista A2 del Mediterraneo, salida Lamezia Terme para la Iglesia de San Domenico (Nicastro) y salida Maida/Lamezia para Tenuta Balzano (Contrada Balzano, Maida).',
+      'Llegar a Calabria es muy sencillo:\n• En avión: Aeropuerto Internacional de Lamezia Terme (SUF), a unos 15–20 minutos del centro y de Tenuta Balzano.\n• En tren: Estación Lamezia Terme Centrale (conexiones Frecciarossa / Intercity).\n• En coche: Autopista A2 del Mediterráneo — salida Lamezia Terme para la Iglesia de San Domenico (Nicastro) y salida Maida/Lamezia para Tenuta Balzano (Contrada Balzano, Maida).\nSi venís sin coche, también estamos organizando una lanzadera desde la iglesia hasta la recepción.',
     schedule: (dateText) =>
-      `Os esperamos el domingo ${dateText}:\n• 15:45 – Bienvenida en la Iglesia de San Domenico (Nicastro, Lamezia Terme)\n• 16:00 – Ceremonia de la boda\n• 18:00 – Aperitivo en los jardines de Tenuta Balzano (Maida)\n• 19:30 – Cena en la Sala Cristal\n• 22:30 – Corte de la tarta\n• 23:00 – Música y brindis`,
+      `Este es el programa del domingo ${dateText}:\n• 15:45 – Bienvenida en la Iglesia de San Domenico (Nicastro, Lamezia Terme)\n• 16:00 – Ceremonia de la boda\n• 18:00 – Aperitivo en los jardines de Tenuta Balzano (Maida)\n• 19:30 – Cena de la boda en Tenuta Balzano\n• 22:30 – Corte de la tarta\n• 23:00 – Música en directo y brindis`,
     rsvp: (deadline, code) =>
-      `Puedes confirmar tu asistencia antes del ${deadline} desde la página RSVP, indicando el número de invitados, niños, alergias o intolerancias y preferencias de menú.${code ? ` ¡Tu código (${code}) ya rellena tus datos automáticamente!` : ''}`,
+      `Puedes confirmar tu asistencia antes del ${deadline} desde la página RSVP, indicando el número de invitados, niños, preferencias de menú y alergias.${code ? ` ¡Tu código (${code}) ya rellena tus datos automáticamente!` : ''}`,
     gift:
-      'Vuestra presencia es el mejor regalo. Si deseáis contribuir a nuestra luna de miel, encontraréis todos los detalles y el IBAN en la página Regalo.',
+      'Vuestra presencia es el mejor regalo. Si deseáis contribuir a nuestra luna de miel, encontraréis todos los detalles en la página Regalo.',
     photos:
-      'Podéis subir fotos y vídeos gratis a nuestra carpeta compartida en Google Drive y verlos directamente en la Galería de la web.',
+      'Podéis subir vuestras fotos directamente desde la Galería de la web. Con vuestro código de invitación podréis seleccionar varias imágenes (JPG, JPEG, PNG o WebP, máximo 5 MB cada una), ver una vista previa antes de enviarlas y editar vuestros propios pies de foto. Tras nuestra aprobación aparecerán para todos los invitados.',
     tableau:
-      'La distribución de mesas está inspirada en “Echi di Magna Grecia”, con mesas dedicadas a las ciudades históricas y cítricos de Calabria (Locri, Sibari, Crotone, Reggio Calabria, La Zagara, Bergamotto, Cedro y Ulivo).',
+      'La distribución de mesas estará inspirada en “Echi di Magna Grecia”. Al introducir tu código de invitación y confirmar tu asistencia, verás directamente tu mesa asignada en la página de mesas en cuanto se publique.',
     contacts:
-      '¡Claro! Puedes llamarnos directamente o abrir un chat de WhatsApp con un toque aquí abajo:',
+      '¡Claro! Puedes llamarnos directamente o abrir un chat de WhatsApp aquí abajo:',
     dressCode: {
       baseTips:
         'Estilo recomendado: traje o vestido elegante de ceremonia (evitando el blanco y el marfil, reservados para la novia). Para las mujeres, teniendo en cuenta el atrio de piedra del centro histórico de Nicastro y el jardín de Tenuta Balzano, recomendamos tacones cómodos o tacón medio/ancho. Paleta de la boda: Azul Cerámica, Verde Oliva y Oro (solo como inspiración).',
@@ -470,7 +521,7 @@ export const ASSISTANT_COPY: Record<
         `Según la previsión real para el 9 de mayo (${cond}, ${minT}°–${maxT}°C, lluvia ${rain}%):`,
       warm: '• Temperaturas cálidas: mejor tejidos ligeros y transpirables (seda, gasa, lino fino) y colores claros o luminosos.',
       cool: '• Tiempo fresco: recomendamos vestido largo o traje estructurado con chaqueta, abrigo ligero o chal para la noche en Maida.',
-      mild: '• Clima primaveral suave: perfecto un conjunto elegante con chaqueta ligera, blazer o pashmina para la cena y el corte de la tarta bajo los olivos.',
+      mild: '• Clima primaveral suave: perfecto un conjunto elegante con chaqueta ligera, blazer o pashmina para la cena y el corte de la tarta.',
       rain: '• Probabilidad de lluvia: conviene llevar un paraguas elegante, calzado cerrado o cómodo y bajos no demasiado largos.',
       seasonalFallback:
         'A principios de mayo en Lamezia Terme y Maida el clima suele ser suave y primaveral (14°–22°C de media, con sol y brisa fresca por la noche).\n• Tarde (Iglesia 16:00): ropa elegante de tejidos medios o ligeros.\n• Noche (Tenuta Balzano): llevad chaqueta ligera, chal o estola para el jardín y el corte de la tarta.\n• ¡Los consejos adaptados al tiempo real se actualizarán automáticamente desde finales de abril de 2027!',
@@ -611,6 +662,18 @@ const INTENT_KEYWORDS = {
     // ES
     'dormir', 'alojamiento', 'habitacion', 'hospedaje', 'noche', 'donde esta mi b',
     'donde dormir', 'donde quedarme', 'asignado',
+  ],
+  shuttle: [
+    // IT
+    'navett', 'spost', 'trasport', 'pullman', 'autobus', 'bus', 'passaggi', 'transfer',
+    'senza macchina', 'senza auto', 'chiesa al ricevimento', 'chiesa a tenuta',
+    'dal ricevimento', 'ritorno', 'rientro', 'muover', 'come mi spost', 'come ci spost',
+    // EN
+    'shuttle', 'transport', 'transfer', 'bus', 'ride', 'without a car', 'no car',
+    'church to reception', 'from church', 'back to bnb', 'get around', 'move from',
+    // ES
+    'lanzadera', 'traslad', 'transporte', 'autobus', 'bus', 'sin coche',
+    'de la iglesia a la recepcion', 'desde la iglesia', 'moverme', 'vuelta al',
   ],
   arrival: [
     // IT
@@ -1063,6 +1126,7 @@ export async function buildSmartReply(
     dressCode: scoreIntent(q, INTENT_KEYWORDS.dressCode),
     weather: scoreIntent(q, INTENT_KEYWORDS.weather),
     bnb: scoreIntent(q, INTENT_KEYWORDS.bnb),
+    shuttle: scoreIntent(q, INTENT_KEYWORDS.shuttle),
     arrival: scoreIntent(q, INTENT_KEYWORDS.arrival),
     schedule: scoreIntent(q, INTENT_KEYWORDS.schedule),
     rsvp: scoreIntent(q, INTENT_KEYWORDS.rsvp),
@@ -1081,7 +1145,7 @@ export async function buildSmartReply(
   }
 
   if (scores.bnb >= 1) {
-    // Caso 1: utente senza codice invito
+    // Caso 1: utente senza codice invito (privacy: non rivelare ospitalità offerta ad altri)
     if (!invitation) {
       return {
         lang,
@@ -1095,12 +1159,12 @@ export async function buildSmartReply(
       };
     }
 
-    // Caso 2: codice inserito ma senza B&B incluso
+    // Caso 2: codice inserito ma senza B&B (privacy: non rivelare ospitalità offerta ad altri)
     if (!invitation.haBnB) {
       return {
         lang,
         reply: {
-          text: copy.bnb.noBnbIncluded(greetingName, invitation.codice),
+          text: copy.bnb.noBnbIncluded(greetingName),
           links: [
             { label: copy.links.nearbyBnb, href: NEARBY_CHURCH_BNB_MAPS_URL },
             { label: copy.links.contacts, to: '/contatti' },
@@ -1186,6 +1250,19 @@ export async function buildSmartReply(
         reply: { text: copy.thanks(greetingName) },
       };
 
+    case 'shuttle':
+      return {
+        lang,
+        reply: {
+          text: invitation?.haBnB ? copy.shuttle.withBnb : copy.shuttle.standard,
+          links: [
+            { label: copy.links.mapsChurch, href: WEDDING_CONFIG.luoghi[0].mapsUrl },
+            { label: copy.links.mapsTenuta, href: WEDDING_CONFIG.luoghi[1].mapsUrl },
+            ...(invitation?.haBnB ? [{ label: copy.links.openBnb, to: '/bnb' }] : []),
+          ],
+        },
+      };
+
     case 'arrival':
       return {
         lang,
@@ -1226,15 +1303,11 @@ export async function buildSmartReply(
       };
 
     case 'photos': {
-      const albumUrl = WEDDING_CONFIG.albumCondiviso.url;
       return {
         lang,
         reply: {
           text: copy.photos,
-          links: [
-            ...(isSafeHttps(albumUrl) ? [{ label: copy.links.openAlbum, href: albumUrl }] : []),
-            { label: copy.links.goToGallery, to: '/galleria' },
-          ],
+          links: [{ label: copy.links.goToGallery, to: '/galleria' }],
         },
       };
     }
