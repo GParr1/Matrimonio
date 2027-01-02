@@ -9,7 +9,6 @@ import {
 } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-  addDoc,
   collection,
   doc,
   limit,
@@ -46,13 +45,13 @@ import { findMissionById } from '../config/gamesConfig';
 import { loadLocalGameProgress, sanitizeMissionIds, saveLocalGameProgress } from '../utils/gameLeaderboard';
 import {
   ALLOWED_PHOTO_ACCEPT,
-  fileToBase64,
   formatFileSize,
   formatUploadDate,
   isSafeHttpsUrl,
   resolvePhotoMimeType,
   validatePhotoFile,
 } from '../utils/galleryValidation';
+import { uploadGuestPhotoToDriveAndFirestore } from '../utils/galleryUpload';
 
 const PHOTOS_PER_PAGE = 6;
 
@@ -64,23 +63,6 @@ interface PendingUploadItem {
   previewUrl: string;
   caption: string;
   mimeType: 'image/jpeg' | 'image/png' | 'image/webp';
-}
-
-interface DriveUploadResponse {
-  ok?: boolean;
-  error?: string;
-  photo?: {
-    id?: string;
-    name?: string;
-    author?: string;
-    inviteCode?: string;
-    caption?: string;
-    createdTime?: string;
-    mimeType?: string;
-    size?: number;
-    thumbUrl?: string;
-    url?: string;
-  };
 }
 
 export function GallerySection() {
@@ -386,50 +368,13 @@ export function GallerySection() {
         });
 
         try {
-          const base64 = await fileToBase64(item.file);
-          const response = await fetch(driveAppsScriptUrl, {
-            method: 'POST',
-            headers: {
-              // text/plain evita il preflight CORS verso Google Apps Script
-              'Content-Type': 'text/plain;charset=utf-8',
-            },
-            body: JSON.stringify({
-              action: 'upload',
-              fileName: item.file.name,
-              mimeType: item.mimeType,
-              base64,
-              author: cleanAuthor,
-              inviteCode: invitation.codice,
-              caption: item.caption.trim().slice(0, 260),
-            }),
-          });
-
-          if (!response.ok) {
-            throw new Error('Servizio di caricamento non raggiungibile.');
-          }
-
-          const payload = (await response.json()) as DriveUploadResponse;
-          if (!payload.ok || !payload.photo || !isSafeHttpsUrl(payload.photo.url || payload.photo.thumbUrl)) {
-            throw new Error(payload.error || 'Risposta non valida dal server.');
-          }
-
-          const imageUrl = isSafeHttpsUrl(payload.photo.url)
-            ? String(payload.photo.url)
-            : String(payload.photo.thumbUrl);
-
-          const nowIso = payload.photo.createdTime || new Date().toISOString();
-
-          await addDoc(collection(db, 'gallery'), {
-            url: imageUrl,
-            driveFileId: String(payload.photo.id || '').slice(0, 128),
-            didascalia: item.caption.trim().slice(0, 260),
-            autore: cleanAuthor,
-            codiceInvito: invitation.codice,
+          await uploadGuestPhotoToDriveAndFirestore({
+            file: item.file,
             mimeType: item.mimeType,
-            dimensioneBytes: item.file.size,
-            categoria: 'invitati',
-            approvata: true,
-            dataCaricamento: nowIso,
+            caption: item.caption,
+            author: cleanAuthor,
+            inviteCode: invitation.codice,
+            driveAppsScriptUrl,
           });
 
           uploaded += 1;

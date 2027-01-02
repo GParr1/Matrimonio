@@ -143,6 +143,7 @@ export interface GameScoreRecord {
   tavoloNome: string;
   citrusBest: number;
   runnerBest: number;
+  bouquetBest?: number;
   runnerCharacter: RunnerCharacter;
   missionsCompleted: string[];
   missionPoints: number;
@@ -156,8 +157,24 @@ export interface TableLeaderboardRow {
   totalScore: number;
   citrusScore: number;
   runnerScore: number;
+  bouquetScore: number;
   missionScore: number;
   playersCount: number;
   topPlayer: string;
   topPlayerScore: number;
+}
+
+export interface GuestLeaderboardRow {
+  codiceInvito: string;
+  nomeVisualizzato: string;
+  tavoloId: string;
+  tavoloNome: string;
+  citrusBest: number;
+  runnerBest: number;
+  bouquetBest: number;
+  runnerCharacter: RunnerCharacter;
+  missionPoints: number;
+  missionsCount: number;
+  totalScore: number;
+  updatedAt: string;
 }

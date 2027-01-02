@@ -343,6 +343,10 @@
           "type": "integer",
           "description": "Record Corsa degli Sposi (0-20000)"
         },
+        "bouquetBest": {
+          "type": "integer",
+          "description": "Record Lancio del Bouquet (0-15000, opzionale per retrocompatibilità)"
+        },
         "runnerCharacter": {
           "type": "string",
           "enum": ["giovanni", "alma"]
@@ -357,7 +361,7 @@
         },
         "totalScore": {
           "type": "integer",
-          "description": "Somma esatta citrusBest + runnerBest + missionPoints"
+          "description": "Somma esatta citrusBest + runnerBest + bouquetBest + missionPoints (max 42000)"
         },
         "updatedAt": {
           "type": "string",

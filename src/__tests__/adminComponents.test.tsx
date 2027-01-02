@@ -3,7 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import '@testing-library/jest-dom/vitest';
-import type { BnbStructure, GalleryPhoto, Invitation, RsvpRecord, WeddingTable } from '../types/wedding';
+import type {
+  BnbStructure,
+  GalleryPhoto,
+  GameScoreRecord,
+  Invitation,
+  RsvpRecord,
+  WeddingTable,
+} from '../types/wedding';
 
 const mockSignInWithEmailAndPassword = vi.fn(async (..._args: unknown[]) => ({}));
 const mockSignInWithPopup = vi.fn(async (..._args: unknown[]) => ({}));
@@ -50,6 +57,7 @@ import { AdminGalleryTab } from '../components/Admin/AdminGalleryTab';
 import { AdminBnbsTab } from '../components/Admin/AdminBnbsTab';
 import { AdminGuestModal } from '../components/Admin/AdminGuestModal';
 import { AdminInvitationsTab } from '../components/Admin/AdminInvitationsTab';
+import { AdminGamesTab } from '../components/Admin/AdminGamesTab';
 
 const sampleInvitations: Invitation[] = [
   {
@@ -113,6 +121,23 @@ const samplePhotos: GalleryPhoto[] = [
     categoria: 'invitati',
     approvata: true,
     dataCaricamento: '2026-12-15T10:00:00.000Z',
+  },
+];
+
+const sampleGameScores: GameScoreRecord[] = [
+  {
+    codiceInvito: 'FAM-ROSSI27',
+    nomeVisualizzato: 'Famiglia Rossi',
+    tavoloId: 'tbl-1',
+    tavoloNome: 'Tavolo 1',
+    citrusBest: 200,
+    runnerBest: 300,
+    bouquetBest: 150,
+    runnerCharacter: 'alma',
+    missionsCompleted: ['selfie-tavolo'],
+    missionPoints: 150,
+    totalScore: 800,
+    updatedAt: '2027-05-09T18:00:00.000Z',
   },
 ];
 
@@ -229,5 +254,23 @@ describe('Admin components', () => {
     expect(screen.getAllByText('Famiglia Rossi').length).toBeGreaterThan(0);
     expect(screen.getAllByText('FAM-ROSSI27').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: /Salva famiglia/i })).toBeInTheDocument();
+  });
+
+  it('AdminGamesTab mostra classifica invitati e tavoli ed elimina un record', async () => {
+    render(<AdminGamesTab scores={sampleGameScores} onRefresh={onRefresh} />);
+    expect(screen.getByText('Famiglia Rossi')).toBeInTheDocument();
+    expect(screen.getByText('FAM-ROSSI27')).toBeInTheDocument();
+    expect(screen.getAllByText('800').length).toBeGreaterThanOrEqual(2);
+
+    fireEvent.click(screen.getByRole('tab', { name: /Classifica Tavoli/i }));
+    expect(screen.getAllByText('Tavolo 1').length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole('tab', { name: /Classifica Invitati/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Elimina punteggio di Famiglia Rossi/i }));
+
+    await waitFor(() => {
+      expect(mockDeleteDoc).toHaveBeenCalledTimes(1);
+      expect(onRefresh).toHaveBeenCalledTimes(1);
+    });
   });
 });

@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   Camera,
-  Citrus,
+  Coins,
+  Flower2,
   KeyRound,
   Trophy,
   Volume2,
@@ -14,6 +15,7 @@ import { useInvite } from '../context/InviteContext';
 import type { GameScoreRecord, RunnerCharacter, WeddingTable } from '../types/wedding';
 import { findAssignedTableForGuest } from '../utils/tableauMatcher';
 import {
+  aggregateGuestLeaderboard,
   aggregateTableLeaderboard,
   buildGameScorePayload,
   calculateMissionPoints,
@@ -23,14 +25,16 @@ import {
   type LocalGameProgress,
 } from '../utils/gameLeaderboard';
 import { PhotoHuntGame } from './Games/PhotoHuntGame';
-import { CitrusCatchGame } from './Games/CitrusCatchGame';
+import { CoinPlatformerGame } from './Games/CoinPlatformerGame';
 import { CoupleRunnerGame } from './Games/CoupleRunnerGame';
+import { BouquetTossGame } from './Games/BouquetTossGame';
 import { TableLeaderboard } from './Games/TableLeaderboard';
 
-type GameTab = 'caccia' | 'agrumi' | 'corsa' | 'classifica';
+type GameTab = 'caccia' | 'monete' | 'corsa' | 'bouquet' | 'classifica';
 
 function parseInitialTab(value: string | null): GameTab {
-  if (value === 'agrumi' || value === 'corsa' || value === 'classifica' || value === 'caccia') {
+  if (value === 'monete' || value === 'agrumi') return 'monete';
+  if (value === 'corsa' || value === 'bouquet' || value === 'classifica' || value === 'caccia') {
     return value;
   }
   return 'caccia';
@@ -54,8 +58,8 @@ export function GamesSection() {
   // Keep activeTab synced when URL query param changes
   useEffect(() => {
     const paramTab = searchParams.get('tab');
-    if (paramTab === 'agrumi' || paramTab === 'corsa' || paramTab === 'classifica' || paramTab === 'caccia') {
-      setActiveTab(paramTab);
+    if (paramTab) {
+      setActiveTab(parseInitialTab(paramTab));
     }
   }, [searchParams]);
 
@@ -181,6 +185,7 @@ export function GamesSection() {
         tavoloNome: table.name,
         citrusBest: nextProgress.citrusBest,
         runnerBest: nextProgress.runnerBest,
+        bouquetBest: nextProgress.bouquetBest,
         runnerCharacter: nextProgress.runnerCharacter,
         missionsCompleted: nextProgress.missionsCompleted,
         existing,
@@ -194,6 +199,7 @@ export function GamesSection() {
         existing.tavoloId === payload.tavoloId &&
         existing.citrusBest === payload.citrusBest &&
         existing.runnerBest === payload.runnerBest &&
+        (existing.bouquetBest ?? 0) === (payload.bouquetBest ?? 0) &&
         existing.missionPoints === payload.missionPoints &&
         existing.runnerCharacter === payload.runnerCharacter
       ) {
@@ -226,6 +232,19 @@ export function GamesSection() {
     [syncScoreToCloud]
   );
 
+  const handleCompleteMission = useCallback(
+    (missionId: string) => {
+      updateProgress((prev) => {
+        if (prev.missionsCompleted.includes(missionId)) return prev;
+        return {
+          ...prev,
+          missionsCompleted: sanitizeMissionIds([...prev.missionsCompleted, missionId]),
+        };
+      });
+    },
+    [updateProgress]
+  );
+
   const handleToggleMission = useCallback(
     (missionId: string) => {
       updateProgress((prev) => {
@@ -239,10 +258,11 @@ export function GamesSection() {
     [updateProgress]
   );
 
-  const handleCitrusFinish = useCallback(
-    (score: number) => {
+  const handleCoinFinish = useCallback(
+    (score: number, character: RunnerCharacter) => {
       updateProgress((prev) => ({
         ...prev,
+        runnerCharacter: character,
         citrusBest: Math.max(prev.citrusBest, score),
       }));
     },
@@ -255,6 +275,16 @@ export function GamesSection() {
         ...prev,
         runnerCharacter: character,
         runnerBest: Math.max(prev.runnerBest, score),
+      }));
+    },
+    [updateProgress]
+  );
+
+  const handleBouquetFinish = useCallback(
+    (score: number) => {
+      updateProgress((prev) => ({
+        ...prev,
+        bouquetBest: Math.max(prev.bouquetBest, score),
       }));
     },
     [updateProgress]
@@ -282,20 +312,23 @@ export function GamesSection() {
   };
 
   const leaderboardRows = useMemo(() => aggregateTableLeaderboard(scores), [scores]);
+  const guestLeaderboardRows = useMemo(() => aggregateGuestLeaderboard(scores), [scores]);
 
   const personalTotal = useMemo(() => {
     return (
       progress.citrusBest +
       progress.runnerBest +
+      progress.bouquetBest +
       calculateMissionPoints(progress.missionsCompleted)
     );
-  }, [progress.citrusBest, progress.missionsCompleted, progress.runnerBest]);
+  }, [progress.bouquetBest, progress.citrusBest, progress.missionsCompleted, progress.runnerBest]);
 
   const tabs: Array<{ id: GameTab; label: string; icon: typeof Camera }> = [
     { id: 'caccia', label: 'Caccia al Tesoro', icon: Camera },
-    { id: 'agrumi', label: 'Raccolta Agrumi', icon: Citrus },
+    { id: 'monete', label: 'Salto delle Monete', icon: Coins },
     { id: 'corsa', label: 'Corsa degli Sposi', icon: Zap },
-    { id: 'classifica', label: 'Classifica Tavoli', icon: Trophy },
+    { id: 'bouquet', label: 'Lancio del Bouquet', icon: Flower2 },
+    { id: 'classifica', label: 'Classifica', icon: Trophy },
   ];
 
   return (
@@ -394,7 +427,7 @@ export function GamesSection() {
           <div
             role="tablist"
             aria-label="Sezioni giochi"
-            className="grid grid-cols-2 lg:grid-cols-4 gap-2 p-1.5 rounded-2xl bg-[#EFE5CE] border border-[#CDB88E]"
+            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 p-1.5 rounded-2xl bg-[#EFE5CE] border border-[#CDB88E]"
           >
             {tabs.map((tab) => {
               const Icon = tab.icon;
@@ -429,14 +462,19 @@ export function GamesSection() {
               <PhotoHuntGame
                 completedIds={progress.missionsCompleted}
                 onToggleMission={handleToggleMission}
+                onCompleteMission={handleCompleteMission}
+                invitation={invitation}
+                onOpenInviteModal={openModal}
                 muted={muted}
               />
             )}
 
-            {activeTab === 'agrumi' && (
-              <CitrusCatchGame
+            {activeTab === 'monete' && (
+              <CoinPlatformerGame
                 bestScore={progress.citrusBest}
-                onFinishGame={handleCitrusFinish}
+                initialCharacter={progress.runnerCharacter}
+                onSelectCharacter={handleSelectCharacter}
+                onFinishGame={handleCoinFinish}
                 muted={muted}
               />
             )}
@@ -451,11 +489,21 @@ export function GamesSection() {
               />
             )}
 
+            {activeTab === 'bouquet' && (
+              <BouquetTossGame
+                bestScore={progress.bouquetBest}
+                onFinishGame={handleBouquetFinish}
+                muted={muted}
+              />
+            )}
+
             {activeTab === 'classifica' && (
               <TableLeaderboard
                 rows={leaderboardRows}
+                guestRows={guestLeaderboardRows}
                 loading={loadingBoard}
                 activeTableId={effectiveTable.id}
+                activeInviteCode={invitation?.codice || ''}
                 hasInvite={Boolean(invitation)}
                 onOpenInviteModal={openModal}
               />

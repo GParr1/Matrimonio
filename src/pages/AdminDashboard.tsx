@@ -37,6 +37,7 @@ import { DIETARY_LABELS, WEDDING_CONFIG } from '../config/weddingConfig';
 import type {
   BnbStructure,
   GalleryPhoto,
+  GameScoreRecord,
   Invitation,
   RsvpPayload,
   RsvpRecord,
@@ -49,9 +50,10 @@ import { AdminGalleryTab } from '../components/Admin/AdminGalleryTab';
 import { AdminInvitationsTab } from '../components/Admin/AdminInvitationsTab';
 import { AdminBnbsTab } from '../components/Admin/AdminBnbsTab';
 import { AdminAnalyticsTab } from '../components/Admin/AdminAnalyticsTab';
+import { AdminGamesTab } from '../components/Admin/AdminGamesTab';
 import { exportGuestsToCsv, exportGuestsToExcel } from '../utils/exportGuests';
 
-type AdminTab = 'invitati' | 'codici' | 'grafici' | 'bnb' | 'tavoli' | 'galleria';
+type AdminTab = 'invitati' | 'codici' | 'grafici' | 'bnb' | 'tavoli' | 'galleria' | 'giochi';
 type GuestFilter = 'tutti' | 'si' | 'no' | 'allergie' | 'senza_tavolo';
 
 export default function AdminDashboard() {
@@ -65,6 +67,7 @@ export default function AdminDashboard() {
   const [photos, setPhotos] = useState<GalleryPhoto[]>([]);
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [bnbs, setBnbs] = useState<BnbStructure[]>([]);
+  const [gameScores, setGameScores] = useState<GameScoreRecord[]>([]);
   const [loadingData, setLoadingData] = useState(false);
   const [dataError, setDataError] = useState('');
 
@@ -110,12 +113,13 @@ export default function AdminDashboard() {
     setLoadingData(true);
     setDataError('');
 
-    const [rsvpRes, tableRes, photoRes, invRes, bnbRes] = await Promise.allSettled([
+    const [rsvpRes, tableRes, photoRes, invRes, bnbRes, gameScoreRes] = await Promise.allSettled([
       getDocs(query(collection(db, 'rsvps'), orderBy('dataInvio', 'desc'), limit(500))),
       getDocs(query(collection(db, 'tables'), orderBy('ordine', 'asc'), limit(100))),
       getDocs(query(collection(db, 'gallery'), orderBy('dataCaricamento', 'desc'), limit(200))),
       getDocs(query(collection(db, 'invitations'), orderBy('nomeVisualizzato', 'asc'), limit(500))),
       getDocs(query(collection(db, 'bnbs'), orderBy('nome', 'asc'), limit(100))),
+      getDocs(query(collection(db, 'game_scores'), limit(200))),
     ]);
 
     const errors: string[] = [];
@@ -183,6 +187,16 @@ export default function AdminDashboard() {
       const code = (bnbRes.reason as { code?: string })?.code || 'errore';
       errors.push(`bnbs (${code})`);
       console.error('Errore lettura bnbs:', bnbRes.reason);
+    }
+
+    if (gameScoreRes.status === 'fulfilled') {
+      setGameScores(
+        gameScoreRes.value.docs.map((d) => d.data() as GameScoreRecord)
+      );
+    } else {
+      const code = (gameScoreRes.reason as { code?: string })?.code || 'errore';
+      errors.push(`game_scores (${code})`);
+      console.error('Errore lettura game_scores:', gameScoreRes.reason);
     }
 
     if (errors.length > 0) {
@@ -458,6 +472,7 @@ export default function AdminDashboard() {
                       ? `Galleria (${pendingPhotosCount} in attesa)`
                       : `Galleria (${photos.length})`,
                 },
+                { id: 'giochi', label: `Classifiche (${gameScores.length})` },
               ] as Array<{ id: AdminTab; label: string }>
             ).map((tab) => (
               <button
@@ -718,6 +733,8 @@ export default function AdminDashboard() {
           <AdminBnbsTab bnbs={bnbs} invitations={invitations} onRefresh={loadAllData} />
         ) : activeTab === 'tavoli' ? (
           <AdminTablesTab tables={tables} guests={guests} onRefresh={loadAllData} />
+        ) : activeTab === 'giochi' ? (
+          <AdminGamesTab scores={gameScores} onRefresh={loadAllData} />
         ) : (
           <AdminGalleryTab photos={photos} onRefresh={loadAllData} />
         )}

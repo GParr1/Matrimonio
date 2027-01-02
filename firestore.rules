@@ -186,12 +186,18 @@ service cloud.firestore {
     }
 
     function isValidGameScore(data, code) {
-      let allowedKeys = [
+      let requiredKeys = [
         'codiceInvito', 'nomeVisualizzato', 'tavoloId', 'tavoloNome',
         'citrusBest', 'runnerBest', 'runnerCharacter',
         'missionsCompleted', 'missionPoints', 'totalScore', 'updatedAt'
       ];
-      return data.keys().hasAll(allowedKeys)
+      let allowedKeys = [
+        'codiceInvito', 'nomeVisualizzato', 'tavoloId', 'tavoloNome',
+        'citrusBest', 'runnerBest', 'bouquetBest', 'runnerCharacter',
+        'missionsCompleted', 'missionPoints', 'totalScore', 'updatedAt'
+      ];
+      let bouquetVal = ('bouquetBest' in data) ? data.bouquetBest : 0;
+      return data.keys().hasAll(requiredKeys)
         && data.keys().hasOnly(allowedKeys)
         && data.codiceInvito is string && data.codiceInvito == code
         && data.codiceInvito.size() >= 3 && data.codiceInvito.size() <= 64
@@ -201,13 +207,14 @@ service cloud.firestore {
         && data.tavoloNome is string && data.tavoloNome.size() >= 2 && data.tavoloNome.size() <= 100
         && data.citrusBest is int && data.citrusBest >= 0 && data.citrusBest <= 5000
         && data.runnerBest is int && data.runnerBest >= 0 && data.runnerBest <= 20000
+        && isOptionalIntRange(data, 'bouquetBest', 0, 15000)
         && data.runnerCharacter in ['giovanni', 'alma']
         && data.missionsCompleted is list
         && data.missionsCompleted.size() <= 12
         && (data.missionsCompleted.size() == 0 || data.missionsCompleted[0] is string)
         && data.missionPoints is int && data.missionPoints >= 0 && data.missionPoints <= 2000
-        && data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 27000
-        && data.totalScore == data.citrusBest + data.runnerBest + data.missionPoints
+        && data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 42000
+        && data.totalScore == data.citrusBest + data.runnerBest + bouquetVal + data.missionPoints
         && data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 64;
     }
 
@@ -300,10 +307,12 @@ service cloud.firestore {
             && incoming().codiceInvito == existing().codiceInvito
             && incoming().citrusBest >= existing().citrusBest
             && incoming().runnerBest >= existing().runnerBest
+            && (('bouquetBest' in incoming()) ? incoming().bouquetBest : 0)
+               >= (('bouquetBest' in existing()) ? existing().bouquetBest : 0)
             && incoming().missionPoints >= existing().missionPoints
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'nomeVisualizzato', 'tavoloId', 'tavoloNome',
-              'citrusBest', 'runnerBest', 'runnerCharacter',
+              'citrusBest', 'runnerBest', 'bouquetBest', 'runnerCharacter',
               'missionsCompleted', 'missionPoints', 'totalScore', 'updatedAt'
             ])
           )

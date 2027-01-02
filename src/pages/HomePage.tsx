@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Camera, Coins, Flower2, Trophy, Zap } from 'lucide-react';
 import { SiteLayout } from '../components/SiteLayout';
 import { HeroSection } from '../components/HeroSection';
 import { EditorialImage } from '../components/EditorialImage';
@@ -178,6 +178,143 @@ export default function HomePage() {
                 Scrivici o chiamaci <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </span>
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Games & Challenge Showcase with Couple Caricature */}
+      <section className="py-20 md:py-24 px-6 bg-[#10324E] text-[#F8F2E4] border-t-4 border-[#C48F1A]">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="lg:col-span-5 order-2 lg:order-1">
+            <div className="max-w-sm mx-auto lg:max-w-none bg-[#FCF9F1] p-3 sm:p-4 border-2 border-[#C48F1A] shadow-xl">
+              <div className="aspect-[600/635] overflow-hidden bg-[#F7F5F0]">
+                <EditorialImage
+                  src={WEDDING_IMAGES.sposiCaricatureCard}
+                  alt="Caricatura illustrata di Giovanni e Alma per i giochi del matrimonio"
+                  width={600}
+                  height={635}
+                  className="w-full h-full object-cover object-center"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 order-1 lg:order-2 space-y-6">
+            <div>
+              <p className="font-classical text-[11px] sm:text-xs font-medium tracking-[0.26em] uppercase text-[#F3D27A]">
+                Giochi &amp; Sfida degli Invitati
+              </p>
+              <h2 className="mt-2 font-serif italic text-4xl sm:text-5xl text-white leading-tight">
+                Gioca con Giovanni &amp; Alma
+              </h2>
+              <div className="greek-meander-border w-64 sm:w-80 max-w-full my-5" aria-hidden="true" />
+              <p className="text-[15px] leading-[1.8] text-[#F8F2E4]/90 max-w-xl">
+                Sfida gli altri invitati e porta il tuo tavolo in testa alla classifica per vincere il <strong className="text-[#F3D27A]">premio del viaggio di nozze</strong>: completa la caccia al tesoro fotografica o corri e salta con le nostre caricature personalizzate.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <Link
+                to="/giochi?tab=caccia"
+                {...getPrefetchHandlers('/giochi')}
+                className="group p-4 bg-[#FCF9F1] text-[#10324E] border border-[#C48F1A] hover:bg-[#FDF6E2] transition-colors flex items-start gap-3.5"
+              >
+                <div className="w-10 h-10 rounded-full bg-[#194B73] text-[#F3D27A] flex items-center justify-center shrink-0">
+                  <Camera className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-serif text-xl font-semibold text-[#194B73] group-hover:underline">
+                    Caccia al Tesoro
+                  </h3>
+                  <p className="text-xs text-[#4E4536] mt-0.5 leading-relaxed">
+                    Carica le foto delle missioni direttamente in Galleria.
+                  </p>
+                </div>
+              </Link>
+
+              <Link
+                to="/giochi?tab=monete"
+                {...getPrefetchHandlers('/giochi')}
+                className="group p-4 bg-[#FCF9F1] text-[#10324E] border border-[#C48F1A] hover:bg-[#FDF6E2] transition-colors flex items-start gap-3.5"
+              >
+                <div className="w-10 h-10 rounded-full bg-[#C48F1A] text-[#10324E] flex items-center justify-center shrink-0">
+                  <Coins className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-serif text-xl font-semibold text-[#194B73] group-hover:underline">
+                    Salto delle Monete
+                  </h3>
+                  <p className="text-xs text-[#4E4536] mt-0.5 leading-relaxed">
+                    Platform con monete, blocchi “?” e l’arco nuziale finale.
+                  </p>
+                </div>
+              </Link>
+
+              <Link
+                to="/giochi?tab=corsa"
+                {...getPrefetchHandlers('/giochi')}
+                className="group p-4 bg-[#FCF9F1] text-[#10324E] border border-[#C48F1A] hover:bg-[#FDF6E2] transition-colors flex items-start gap-3.5"
+              >
+                <div className="w-10 h-10 rounded-full bg-[#2E4420] text-[#F3D27A] flex items-center justify-center shrink-0">
+                  <Zap className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-serif text-xl font-semibold text-[#194B73] group-hover:underline">
+                    Corsa degli Sposi
+                  </h3>
+                  <p className="text-xs text-[#4E4536] mt-0.5 leading-relaxed">
+                    Scegli la caricatura di Giovanni o Alma e salta gli ostacoli.
+                  </p>
+                </div>
+              </Link>
+
+              <Link
+                to="/giochi?tab=bouquet"
+                {...getPrefetchHandlers('/giochi')}
+                className="group p-4 bg-[#FCF9F1] text-[#10324E] border border-[#C48F1A] hover:bg-[#FDF6E2] transition-colors flex items-start gap-3.5"
+              >
+                <div className="w-10 h-10 rounded-full bg-[#C48F1A]/90 text-[#10324E] flex items-center justify-center shrink-0">
+                  <Flower2 className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-serif text-xl font-semibold text-[#194B73] group-hover:underline">
+                    Lancio del Bouquet
+                  </h3>
+                  <p className="text-xs text-[#4E4536] mt-0.5 leading-relaxed">
+                    Guida il bouquet tra gli ulivi e raccogli i cuori in volo.
+                  </p>
+                </div>
+              </Link>
+
+              <Link
+                to="/giochi?tab=classifica"
+                {...getPrefetchHandlers('/giochi')}
+                className="group p-4 bg-[#FCF9F1] text-[#10324E] border border-[#C48F1A] hover:bg-[#FDF6E2] transition-colors flex items-start gap-3.5 sm:col-span-2"
+              >
+                <div className="w-10 h-10 rounded-full bg-[#9E2118] text-[#F3D27A] flex items-center justify-center shrink-0">
+                  <Trophy className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-serif text-xl font-semibold text-[#194B73] group-hover:underline">
+                    Classifica Live
+                  </h3>
+                  <p className="text-xs text-[#4E4536] mt-0.5 leading-relaxed">
+                    Guarda sia la classifica degli invitati sia quella dei tavoli.
+                  </p>
+                </div>
+              </Link>
+            </div>
+
+            <div className="pt-1">
+              <Link
+                to="/giochi"
+                {...getPrefetchHandlers('/giochi')}
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#C48F1A] text-[#10324E] text-sm font-bold hover:bg-[#E8C15A] transition-colors"
+              >
+                <span>Apri tutti i giochi</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>

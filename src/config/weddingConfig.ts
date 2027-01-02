@@ -7,6 +7,13 @@ import receptionWebp from '../assets/images/echi_tenuta_balzano.webp';
 import centerpieceWebp from '../assets/images/echi_centrotavola.webp';
 import tableauBannerWebp from '../assets/images/echi_tableau_banner.webp';
 import calabriaCoastWebp from '../assets/images/gallery_calabria_coast.webp';
+import almaCaricatureWebp from '../assets/images/alma_caricature.webp';
+import giovanniCaricatureWebp from '../assets/images/giovanni_caricature.webp';
+import almaSpriteWebp from '../assets/images/alma_sprite_color_v2.webp';
+import giovanniSpriteWebp from '../assets/images/giovanni_sprite_color.webp';
+import sposiCaricatureCardWebp from '../assets/images/sposi_caricature_card.webp';
+import corsaCalabriaBgWebp from '../assets/images/corsa_calabria_bg.webp';
+import bouquetSpriteWebp from '../assets/images/bouquet_sprite.webp';
 
 export const WEDDING_IMAGES = {
   hero: heroWebp,
@@ -16,6 +23,13 @@ export const WEDDING_IMAGES = {
   centerpiece: centerpieceWebp,
   tableauBanner: tableauBannerWebp,
   calabriaCoast: calabriaCoastWebp,
+  almaCaricature: almaCaricatureWebp,
+  giovanniCaricature: giovanniCaricatureWebp,
+  almaSprite: almaSpriteWebp,
+  giovanniSprite: giovanniSpriteWebp,
+  sposiCaricatureCard: sposiCaricatureCardWebp,
+  corsaBg: corsaCalabriaBgWebp,
+  bouquetSprite: bouquetSpriteWebp,
 } as const;
 
 const envDriveFolderId =

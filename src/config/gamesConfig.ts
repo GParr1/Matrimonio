@@ -4,9 +4,10 @@ import type { GameMission } from '../types/wedding';
 export const GAME_SCORE_LIMITS = {
   maxCitrusScore: 5000,
   maxRunnerScore: 20000,
+  maxBouquetScore: 15000,
   maxMissionPoints: 2000,
   maxMissionsCount: 12,
-  maxTotalScore: 27000,
+  maxTotalScore: 42000,
 } as const;
 
 export const GAME_PRIZE_CONFIG = {
@@ -14,7 +15,7 @@ export const GAME_PRIZE_CONFIG = {
   descrizione:
     'Il tavolo primo in classifica a fine serata vincerà un pensiero speciale portato direttamente dal nostro viaggio di nozze — più un brindisi dedicato insieme a Giovanni & Alma!',
   regola:
-    'Ogni invitato contribuisce con il proprio miglior punteggio di Raccolta Agrumi, Corsa degli Sposi e missioni della Caccia al Tesoro Fotografica.',
+    'Ogni invitato contribuisce con il proprio miglior punteggio di Salto delle Monete, Corsa degli Sposi, Lancio del Bouquet e Caccia al Tesoro Fotografica.',
 } as const;
 
 export const PHOTO_HUNT_MISSIONS: readonly GameMission[] = [

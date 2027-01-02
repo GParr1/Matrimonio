@@ -1,11 +1,17 @@
 import { GAME_SCORE_LIMITS, PHOTO_HUNT_MISSIONS } from '../config/gamesConfig';
-import type { GameScoreRecord, RunnerCharacter, TableLeaderboardRow } from '../types/wedding';
+import type {
+  GameScoreRecord,
+  GuestLeaderboardRow,
+  RunnerCharacter,
+  TableLeaderboardRow,
+} from '../types/wedding';
 
 export const LOCAL_GAME_PROGRESS_KEY = 'echi_games_progress_v1';
 
 export interface LocalGameProgress {
   citrusBest: number;
   runnerBest: number;
+  bouquetBest: number;
   runnerCharacter: RunnerCharacter;
   missionsCompleted: string[];
   selectedTableId: string;
@@ -20,6 +26,7 @@ export function createDefaultLocalProgress(): LocalGameProgress {
   return {
     citrusBest: 0,
     runnerBest: 0,
+    bouquetBest: 0,
     runnerCharacter: 'giovanni',
     missionsCompleted: [],
     selectedTableId: '',
@@ -63,6 +70,7 @@ export function loadLocalGameProgress(): LocalGameProgress {
     return {
       citrusBest: clampInt(Number(parsed.citrusBest ?? 0), 0, GAME_SCORE_LIMITS.maxCitrusScore),
       runnerBest: clampInt(Number(parsed.runnerBest ?? 0), 0, GAME_SCORE_LIMITS.maxRunnerScore),
+      bouquetBest: clampInt(Number(parsed.bouquetBest ?? 0), 0, GAME_SCORE_LIMITS.maxBouquetScore),
       runnerCharacter: parsed.runnerCharacter === 'alma' ? 'alma' : 'giovanni',
       missionsCompleted: Array.isArray(parsed.missionsCompleted)
         ? sanitizeMissionIds(parsed.missionsCompleted.map(String))
@@ -97,6 +105,7 @@ export function buildGameScorePayload(params: {
   tavoloNome: string;
   citrusBest: number;
   runnerBest: number;
+  bouquetBest?: number;
   runnerCharacter: RunnerCharacter;
   missionsCompleted: string[];
   existing?: Partial<GameScoreRecord> | null;
@@ -125,12 +134,17 @@ export function buildGameScorePayload(params: {
     0,
     GAME_SCORE_LIMITS.maxRunnerScore
   );
+  const bouquetBest = clampInt(
+    Math.max(params.bouquetBest ?? 0, params.existing?.bouquetBest ?? 0),
+    0,
+    GAME_SCORE_LIMITS.maxBouquetScore
+  );
   const missionPoints = Math.max(
     calculateMissionPoints(mergedMissions),
     clampInt(params.existing?.missionPoints ?? 0, 0, GAME_SCORE_LIMITS.maxMissionPoints)
   );
   const totalScore = clampInt(
-    citrusBest + runnerBest + missionPoints,
+    citrusBest + runnerBest + bouquetBest + missionPoints,
     0,
     GAME_SCORE_LIMITS.maxTotalScore
   );
@@ -142,6 +156,7 @@ export function buildGameScorePayload(params: {
     tavoloNome: tableName,
     citrusBest,
     runnerBest,
+    bouquetBest,
     runnerCharacter: params.runnerCharacter === 'alma' ? 'alma' : 'giovanni',
     missionsCompleted: mergedMissions,
     missionPoints,
@@ -157,8 +172,9 @@ export function aggregateTableLeaderboard(scores: readonly GameScoreRecord[]): T
     if (!record.tavoloId || !record.tavoloNome) continue;
     const citrus = clampInt(record.citrusBest, 0, GAME_SCORE_LIMITS.maxCitrusScore);
     const runner = clampInt(record.runnerBest, 0, GAME_SCORE_LIMITS.maxRunnerScore);
+    const bouquet = clampInt(record.bouquetBest ?? 0, 0, GAME_SCORE_LIMITS.maxBouquetScore);
     const mission = clampInt(record.missionPoints, 0, GAME_SCORE_LIMITS.maxMissionPoints);
-    const total = citrus + runner + mission;
+    const total = citrus + runner + bouquet + mission;
 
     const current = byTable.get(record.tavoloId);
     if (!current) {
@@ -168,6 +184,7 @@ export function aggregateTableLeaderboard(scores: readonly GameScoreRecord[]): T
         totalScore: total,
         citrusScore: citrus,
         runnerScore: runner,
+        bouquetScore: bouquet,
         missionScore: mission,
         playersCount: 1,
         topPlayer: record.nomeVisualizzato,
@@ -177,6 +194,7 @@ export function aggregateTableLeaderboard(scores: readonly GameScoreRecord[]): T
       current.totalScore += total;
       current.citrusScore += citrus;
       current.runnerScore += runner;
+      current.bouquetScore += bouquet;
       current.missionScore += mission;
       current.playersCount += 1;
       if (total > current.topPlayerScore) {
@@ -190,5 +208,40 @@ export function aggregateTableLeaderboard(scores: readonly GameScoreRecord[]): T
     if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
     if (b.playersCount !== a.playersCount) return b.playersCount - a.playersCount;
     return a.tavoloNome.localeCompare(b.tavoloNome, 'it');
+  });
+}
+
+export function aggregateGuestLeaderboard(scores: readonly GameScoreRecord[]): GuestLeaderboardRow[] {
+  const rows: GuestLeaderboardRow[] = [];
+
+  for (const record of scores) {
+    if (!record.codiceInvito || !record.nomeVisualizzato) continue;
+    const citrusBest = clampInt(record.citrusBest, 0, GAME_SCORE_LIMITS.maxCitrusScore);
+    const runnerBest = clampInt(record.runnerBest, 0, GAME_SCORE_LIMITS.maxRunnerScore);
+    const bouquetBest = clampInt(record.bouquetBest ?? 0, 0, GAME_SCORE_LIMITS.maxBouquetScore);
+    const missionPoints = clampInt(record.missionPoints, 0, GAME_SCORE_LIMITS.maxMissionPoints);
+    const totalScore = citrusBest + runnerBest + bouquetBest + missionPoints;
+
+    rows.push({
+      codiceInvito: record.codiceInvito,
+      nomeVisualizzato: record.nomeVisualizzato,
+      tavoloId: record.tavoloId || '',
+      tavoloNome: record.tavoloNome || 'Tavolo da assegnare',
+      citrusBest,
+      runnerBest,
+      bouquetBest,
+      runnerCharacter: record.runnerCharacter === 'alma' ? 'alma' : 'giovanni',
+      missionPoints,
+      missionsCount: Array.isArray(record.missionsCompleted) ? record.missionsCompleted.length : 0,
+      totalScore,
+      updatedAt: record.updatedAt || '',
+    });
+  }
+
+  return rows.sort((a, b) => {
+    if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+    if (b.missionPoints !== a.missionPoints) return b.missionPoints - a.missionPoints;
+    if (b.runnerBest !== a.runnerBest) return b.runnerBest - a.runnerBest;
+    return a.nomeVisualizzato.localeCompare(b.nomeVisualizzato, 'it');
   });
 }

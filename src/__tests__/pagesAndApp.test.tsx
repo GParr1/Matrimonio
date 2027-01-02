@@ -97,7 +97,7 @@ describe('Pages and App entry', () => {
     cleanup();
   });
 
-  it('HomePage renderizza hero, tema e capitoli senza testo "Gli 8 tavoli"', () => {
+  it('HomePage renderizza hero, tema, capitoli e sezione giochi senza testo "Gli 8 tavoli"', () => {
     render(
       <MemoryRouter>
         <HomePage />
@@ -105,6 +105,8 @@ describe('Pages and App entry', () => {
     );
     expect(screen.getByRole('heading', { level: 1, name: /Giovanni/i })).toBeInTheDocument();
     expect(screen.getByText('Esplora il nostro giorno')).toBeInTheDocument();
+    expect(screen.getByText('Gioca con Giovanni & Alma')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Apri tutti i giochi/i })).toHaveAttribute('href', '/giochi');
     expect(screen.queryByText(/Gli 8 tavoli/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Ispirazione centrotavola/i)).not.toBeInTheDocument();
   });
